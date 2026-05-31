@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cord n Yarn — Workshop Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Warm, craft-inspired palette — cream, terracotta, sage, clay */
+    --bg: #f5f0e8;
+    --bg-tint: #ebe3d4;
+    --panel: #fffdf8;
+    --panel-warm: #faf5ec;
+    --ink: #2d251d;
+    --ink-soft: #5a4d3e;
+    --muted: #8a7a66;
+    --muted-light: #b5a794;
+    --border: #e3d9c6;
+    --border-soft: #f0e8d7;
+    --accent: #b8593a;          /* terracotta */
+    --accent-dark: #9a4529;
+    --accent-soft: #f4e4dc;
+    --sage: #7a8a6b;
+    --sage-soft: #e4ead8;
+    --gold: #c8924a;
+    --gold-soft: #f5e6cf;
+    --cream: #efe4cf;
+    --danger: #a94442;
+    --shadow-sm: 0 1px 2px rgba(90, 77, 62, 0.06);
+    --shadow: 0 2px 8px rgba(90, 77, 62, 0.08), 0 1px 2px rgba(90, 77, 62, 0.04);
+    --shadow-lg: 0 10px 30px rgba(90, 77, 62, 0.15);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184, 89, 58, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(122, 138, 107, 0.05) 0%, transparent 40%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(6px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .brand-mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .brand-text h1 {
+    margin: 0;
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .brand-text .tagline {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+  header .actions { display: flex; gap: 8px; }
+
+  nav.tabs {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 2px;
+  }
+  nav.tabs button {
+    background: none;
+    border: none;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+    font-family: inherit;
+    letter-spacing: 0.01em;
+    transition: all 0.15s ease;
+  }
+  nav.tabs button.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  nav.tabs button:hover { color: var(--ink); }
+
+  main { padding: 32px; max-width: 1200px; margin: 0 auto; }
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .page-header h2 {
+    margin: 0;
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .page-header .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  button.btn {
+    background: var(--accent);
+    color: var(--panel);
+    border: none;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  button.btn:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+  button.btn:active { transform: none; }
+  button.btn.secondary {
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  button.btn.secondary:hover { background: var(--panel-warm); border-color: var(--muted-light); }
+  button.btn.danger { background: var(--danger); }
+  button.btn.danger:hover { background: #8a3836; }
+  button.btn.ghost {
+    background: none;
+    color: var(--muted);
+    padding: 4px 8px;
+    box-shadow: none;
+  }
+  button.btn.ghost:hover { color: var(--ink); background: var(--panel-warm); transform: none; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+    transition: all 0.15s ease;
+  }
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="email"], input[type="tel"], textarea, select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--panel);
+    color: var(--ink);
+    transition: all 0.15s ease;
+  }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .form-row { margin-bottom: 14px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(45, 37, 29, 0.45);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.show { display: flex; animation: fadeIn 0.15s ease; }
+  .modal {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 28px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+  .modal h3 {
+    margin: 0 0 16px 0;
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    vertical-align: middle;
+  }
+  .badge.upcoming { background: #e6edf8; color: #3b5585; }
+  .badge.soon { background: var(--gold-soft); color: #8a5e1c; }
+  .badge.past { background: var(--border-soft); color: var(--muted); }
+  .badge.today { background: var(--accent-soft); color: var(--accent-dark); }
+
+  /* Category chips */
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .cat::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+  .cat-knitting { background: #f0e4ed; color: #7a3a68; }
+  .cat-crochet { background: #e8e4f0; color: #4b3d7a; }
+  .cat-macrame { background: var(--cream); color: #7a5a2a; }
+  .cat-candle { background: var(--gold-soft); color: #8a5e1c; }
+  .cat-stone { background: var(--sage-soft); color: #4a5a3a; }
+
+  .workshop-card { cursor: pointer; }
+  .workshop-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+  /* Portrait cards grid for dashboard */
+  .portrait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .portrait-card {
+    display: flex; flex-direction: column; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0; overflow: hidden; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  .portrait-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .portrait-card .portrait-top {
+    padding: 18px 18px 14px; flex: 1; display: flex; flex-direction: column;
+  }
+  .portrait-card .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .portrait-card h3 {
+    margin: 0 0 8px 0; font-family: 'Fraunces', serif; font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3;
+  }
+  .portrait-card .portrait-meta { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+  .portrait-card .portrait-meta .meta-item { display: flex; align-items: center; gap: 5px; }
+  .portrait-card .portrait-note {
+    padding: 12px 18px; border-top: 1px dashed var(--border); background: var(--bg);
+    font-size: 12px; color: var(--muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 42px; font-style: italic;
+  }
+  .portrait-card .portrait-note.empty-note { color: var(--border); font-style: italic; }
+  .workshop-card.cancelled { opacity: 0.55; border-left: 3px solid #c0392b; }
+  .workshop-card.cancelled h3 { text-decoration: line-through; color: var(--muted); }
+  .portrait-card.cancelled { opacity: 0.55; border-left: 3px solid #c0392b; }
+  .portrait-card.cancelled h3 { text-decoration: line-through; color: var(--muted); }
+  .status-chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .status-active { background: var(--sage-soft); color: #3a5a2a; }
+  .status-cancelled { background: #f8d7da; color: #842029; }
+
+  /* View toggle (List / Calendar) */
+  .view-toggle {
+    display: inline-flex; background: var(--panel-warm); border: 1px solid var(--border);
+    border-radius: 20px; padding: 3px; gap: 2px;
+  }
+  .view-toggle button {
+    background: none; border: none; padding: 5px 14px; border-radius: 18px;
+    font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .view-toggle button:hover { color: var(--ink); }
+  .view-toggle button.active { background: var(--ink); color: var(--panel); }
+
+  /* Calendar */
+  .calendar-wrap {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .calendar-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--panel-warm);
+    gap: 12px; flex-wrap: wrap;
+  }
+  .calendar-title {
+    font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .calendar-nav { display: flex; align-items: center; gap: 6px; }
+  .cal-nav-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--panel); color: var(--ink); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: inherit; font-size: 14px; transition: all 0.15s;
+  }
+  .cal-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cal-today-btn {
+    padding: 6px 12px; border: 1px solid var(--border); background: var(--panel);
+    border-radius: 18px; font-size: 12px; font-weight: 500; color: var(--ink);
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .cal-today-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-weekday {
+    padding: 10px 8px; text-align: center; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    background: var(--panel-warm); border-bottom: 1px solid var(--border);
+  }
+
+  /* Month view */
+  .calendar-grid.month .cal-day {
+    min-height: 110px; border-right: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-soft); padding: 6px 6px 8px;
+    display: flex; flex-direction: column; gap: 3px; background: var(--panel);
+    position: relative;
+  }
+  .calendar-grid.month .cal-day:nth-child(7n) { border-right: none; }
+  .cal-day.other-month { background: var(--bg-tint); opacity: 0.55; }
+  .cal-day.is-today { background: var(--accent-soft); }
+  .cal-day.is-today .cal-day-num {
+    background: var(--accent); color: var(--panel); border-radius: 50%;
+    width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+  .cal-day-num { font-size: 12px; font-weight: 500; color: var(--ink-soft); padding: 2px 4px; }
+  .cal-day.other-month .cal-day-num { color: var(--muted-light); }
+
+  .cal-event {
+    background: var(--sage-soft); color: var(--ink); border-left: 3px solid var(--sage);
+    padding: 3px 6px; border-radius: 3px; font-size: 11px; line-height: 1.3;
+    cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    transition: transform 0.1s;
+  }
+  .cal-event:hover { transform: translateX(2px); }
+  .cal-event.cat-knitting { background: var(--accent-soft); border-left-color: var(--accent); }
+  .cal-event.cat-crochet { background: #e8e4f0; border-left-color: #6b5aa3; }
+  .cal-event.cat-macrame { background: var(--cream); border-left-color: var(--gold); }
+  .cal-event.cat-candle { background: var(--gold-soft); border-left-color: var(--gold); }
+  .cal-event.cat-stone { background: var(--sage-soft); border-left-color: var(--sage); }
+  .cal-event.cancelled {
+    opacity: 0.55; text-decoration: line-through;
+    background: #f8d7da; border-left-color: #c0392b;
+  }
+  .cal-event-more {
+    font-size: 10.5px; color: var(--muted); padding: 2px 6px; font-weight: 500; cursor: pointer;
+  }
+  .cal-event-more:hover { color: var(--accent); }
+
+  /* Week view */
+  .calendar-grid.week { grid-template-columns: 56px repeat(7, 1fr); }
+  .week-hour-col {
+    border-right: 1px solid var(--border-soft); background: var(--panel-warm);
+  }
+  .week-hour-label {
+    height: 44px; padding: 4px 8px 0 0; text-align: right; font-size: 10.5px;
+    color: var(--muted); border-bottom: 1px dashed var(--border-soft);
+  }
+  .week-day-col {
+    border-right: 1px solid var(--border-soft); position: relative; background: var(--panel);
+  }
+  .week-day-col:last-child { border-right: none; }
+  .week-day-header {
+    padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); background: var(--panel-warm);
+  }
+  .week-day-header .wd-name { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .week-day-header .wd-num {
+    font-family: 'Fraunces', serif; font-size: 20px; color: var(--ink); font-weight: 500;
+    display: inline-block; margin-top: 2px;
+  }
+  .week-day-header.is-today .wd-num {
+    background: var(--accent); color: var(--panel); border-radius: 50%;
+    width: 28px; height: 28px; line-height: 28px; font-size: 14px;
+  }
+  .week-slots { position: relative; }
+  .week-slot { height: 44px; border-bottom: 1px dashed var(--border-soft); }
+  .week-event {
+    position: absolute; left: 4px; right: 4px;
+    background: var(--sage-soft); border-left: 3px solid var(--sage); color: var(--ink);
+    border-radius: 4px; padding: 4px 6px; font-size: 11px; line-height: 1.3;
+    cursor: pointer; overflow: hidden; box-shadow: var(--shadow-sm);
+    transition: transform 0.1s;
+  }
+  .week-event:hover { transform: translateX(1px); box-shadow: var(--shadow); }
+  .week-event.cat-knitting { background: var(--accent-soft); border-left-color: var(--accent); }
+  .week-event.cat-crochet { background: #e8e4f0; border-left-color: #6b5aa3; }
+  .week-event.cat-macrame { background: var(--cream); border-left-color: var(--gold); }
+  .week-event.cat-candle { background: var(--gold-soft); border-left-color: var(--gold); }
+  .week-event.cat-stone { background: var(--sage-soft); border-left-color: var(--sage); }
+  .week-event.cancelled {
+    opacity: 0.55; text-decoration: line-through;
+    background: #f8d7da; border-left-color: #c0392b;
+  }
+  .week-event .we-title { font-weight: 600; font-family: 'Fraunces', serif; font-size: 12px; }
+  .week-event .we-time { font-size: 10px; color: var(--muted); }
+  .week-allday {
+    padding: 6px 4px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 3px; min-height: 20px; background: var(--panel);
+  }
+  .workshop-card h3 {
+    margin: 0 0 6px 0;
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .workshop-card .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .workshop-meta { color: var(--muted); font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .workshop-meta .meta-item { display: inline-flex; align-items: center; gap: 4px; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 56px 24px;
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .empty .empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+  }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border-soft); }
+  th {
+    background: var(--panel-warm);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--panel-warm); }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item input[type="checkbox"] {
+    width: 16px; height: 16px; cursor: pointer;
+    accent-color: var(--accent);
+  }
+  .checklist-item.done .item-text { text-decoration: line-through; color: var(--muted-light); }
+  .checklist-item .item-text { flex: 1; font-size: 14px; }
+
+  .progress {
+    height: 5px;
+    background: var(--border-soft);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.3s ease; }
+
+  .detail-section { margin-bottom: 22px; }
+  .detail-section h4 {
+    margin: 0 0 10px 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .attendee-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .attendee-row:last-child { border-bottom: none; }
+
+  .inline-form { display: flex; gap: 8px; margin-top: 10px; }
+  .inline-form input, .inline-form select { flex: 1; }
+  .small { font-size: 12.5px; color: var(--muted); }
+
+  .alert-banner {
+    background: var(--gold-soft);
+    border: 1px solid #e8c890;
+    color: #7a5018;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-banner.danger { background: var(--accent-soft); border-color: #e8b8a2; color: var(--accent-dark); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card .stat-label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.08em; font-weight: 600; }
+  .stat-card .stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-top: 4px;
+    line-height: 1;
+  }
+
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  .filter-chip {
+    padding: 6px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-chip:hover { border-color: var(--muted-light); color: var(--ink); }
+  .filter-chip.active { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+
+  .info-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px 20px;
+    background: var(--panel-warm);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .info-item {}
+  .info-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .info-value { font-size: 14px; color: var(--ink); font-weight: 500; }
+  .info-link { color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 500; margin-left: 4px; }
+  .info-link:hover { text-decoration: underline; }
+  .info-edit { position: absolute; top: 8px; right: 8px; font-size: 14px; }
+
+  .materials-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 4px; }
+  .materials-table th { text-align: left; padding: 8px 10px; background: var(--panel-warm); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border-soft); }
+  .materials-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+  .materials-table tbody tr:last-child td { border-bottom: none; }
+  .materials-table tbody tr:hover td { background: var(--panel-warm); }
+  .materials-table tfoot td { background: var(--panel-warm); border-top: 1px solid var(--border); border-bottom: none; padding-top: 10px; padding-bottom: 10px; }
+  .materials-table .mat-got .mat-name { text-decoration: line-through; color: var(--muted-light); }
+  .materials-table input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); }
+
+  .chip-soft {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--panel-warm);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-left: 2px solid var(--border);
+    margin-left: 4px;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .timeline-item.done::before { background: var(--sage); }
+  .timeline-item.done .item-text { text-decoration: line-through; color: var(--muted-light); }
+  .timeline-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); }
+  .timeline-item .item-text { flex: 1; font-size: 14px; }
+  .timeline-item:hover { background: var(--panel-warm); border-radius: 4px; }
+
+  .budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+  .budget-col { background: var(--panel-warm); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 12px; }
+  .budget-col-header { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+  .budget-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+  .budget-row:last-of-type { border-bottom: none; }
+  .budget-label { flex: 1; color: var(--ink-soft); }
+  .budget-amount { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .budget-amount.expense { color: var(--accent); }
+  .budget-amount.income { color: var(--sage); }
+  .expense { color: var(--accent); }
+  .income { color: var(--sage); }
+  .budget-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 14px; background: var(--panel-warm); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); font-variant-numeric: tabular-nums; }
+  .budget-summary > div > div { font-family: 'Fraunces', serif; font-size: 17px; margin-top: 2px; }
+  @media (max-width: 600px) { .budget-grid { grid-template-columns: 1fr; } }
+
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    main { padding: 20px 16px; }
+    header { padding: 14px 16px; }
+    nav.tabs { padding: 0 16px; overflow-x: auto; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .page-header h2 { font-size: 24px; }
+  }
+</style>
+<style>
+  /* Password gate */
+  #pw-gate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184, 89, 58, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(122, 138, 107, 0.07) 0%, transparent 40%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter', sans-serif;
+  }
+  #pw-gate.hidden { display: none; }
+  #pw-gate .pw-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 36px 32px; max-width: 360px; width: 90%; box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  #pw-gate h2 {
+    font-family: 'Fraunces', serif; font-weight: 600; margin: 0 0 6px 0;
+    color: var(--ink); font-size: 22px;
+  }
+  #pw-gate .pw-sub { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px; }
+  #pw-gate input {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--panel-warm);
+    font-family: inherit; font-size: 14px; color: var(--ink); outline: none;
+    transition: border-color 0.15s;
+  }
+  #pw-gate input:focus { border-color: var(--accent); }
+  #pw-gate button {
+    margin-top: 12px; width: 100%; padding: 11px;
+    background: var(--accent); color: var(--panel); border: none;
+    border-radius: var(--radius-sm); font-family: inherit; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  #pw-gate button:hover { background: var(--accent-dark); }
+  #pw-gate .pw-error { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 16px; }
+</style>
+</head>
+<body>
+<div id="pw-gate">
+  <div class="pw-card">
+    <h2>Cord n Yarn</h2>
+    <div class="pw-sub">Workshop Manager</div>
+    <input id="pw-input" type="password" placeholder="Enter password" autofocus>
+    <button id="pw-submit">Unlock</button>
+    <div class="pw-error" id="pw-error"></div>
+  </div>
+</div>
+<script>
+(function() {
+  const HASH = 'f038b6ebd7563b8fe1667dcf97b72c57e91a05292de58229b4d1b8a075c02b91';
+  const SESSION_KEY = 'cordnyarn-unlocked';
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  function unlock() { document.getElementById('pw-gate').classList.add('hidden'); }
+  if (sessionStorage.getItem(SESSION_KEY) === '1') { unlock(); return; }
+  document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('pw-input');
+    const btn = document.getElementById('pw-submit');
+    const err = document.getElementById('pw-error');
+    async function check() {
+      const h = await sha256(input.value);
+      if (h === HASH) { sessionStorage.setItem(SESSION_KEY, '1'); unlock(); }
+      else { err.textContent = 'Incorrect password'; input.select(); }
+    }
+    btn.addEventListener('click', check);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  });
+})();
+</script>
+<header>
+  <div class="brand">
+    <div class="brand-mark" aria-label="Cord n Yarn logo">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#b8593a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Hand-drawn ball outline, slightly wobbly -->
+        <path d="M 23 5 C 33 5 40 13 40 22 C 40 32 32 40 22 40 C 12 40 5 32 5 23 C 5 13 13 5 23 5 Z"/>
+        <!-- Wavy yarn wraps across the ball (organic, not perfect) -->
+        <path d="M 7 17 C 13 14 19 15 24 17 C 29 19 34 18 39 16"/>
+        <path d="M 6 23 C 12 20 19 22 24 23 C 30 24 35 23 40 22"/>
+        <path d="M 8 30 C 14 27 19 29 24 30 C 30 31 34 30 38 28"/>
+        <!-- Crossing diagonal wrap -->
+        <path d="M 15 7 C 17 13 17 20 16 26 C 15 31 17 36 18 40" opacity="0.75"/>
+        <path d="M 29 6 C 30 13 30 20 29 26 C 28 31 29 36 30 40" opacity="0.75"/>
+        <!-- Loose trailing thread, longer & curlier -->
+        <path d="M 40 22 C 45 23 46 28 42 30 C 38 32 41 37 45 38 C 43 41 46 44 43 46" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>Cord n Yarn</h1>
+      <div class="tagline">Workshop Manager</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn secondary" onclick="exportData()">Export</button>
+    <button class="btn secondary" onclick="document.getElementById('import-file').click()">Import</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="dashboard" class="active" onclick="switchTab('dashboard')">Dashboard</button>
+  <button data-tab="workshops" onclick="switchTab('workshops')">Workshops</button>
+  <button data-tab="clients" onclick="switchTab('clients')">Clients</button>
+  <button data-tab="budget" onclick="switchTab('budget')">Budget</button>
+  <button data-tab="templates" onclick="switchTab('templates')">Templates</button>
+  <button data-tab="emails" onclick="switchTab('emails')">Emails</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="page active">
+    <div class="page-header">
+      <div>
+        <h2>Dashboard</h2>
+        <div class="subtitle">An overview of your upcoming craft workshops</div>
+      </div>
+    </div>
+    <div id="stat-grid" class="stat-grid"></div>
+    <div id="alerts-container"></div>
+    <div class="two-col">
+      <div>
+        <div class="detail-section">
+          <h4>Upcoming Workshops</h4>
+          <div id="upcoming-list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="detail-section">
+          <h4>Prep Tasks Due Soon</h4>
+          <div id="tasks-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKSHOPS -->
+  <div id="workshops" class="page">
+    <div class="page-header">
+      <div>
+        <h2>Workshops</h2>
+        <div class="subtitle">Plan and track every session</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="view-toggle" id="workshop-view-toggle">
+          <button class="active" onclick="setWorkshopView('list')">List</button>
+          <button onclick="setWorkshopView('calendar')">Calendar</button>
+        </div>
+        <button class="btn" onclick="openWorkshopModal()">+ New Workshop</button>
+      </div>
+    </div>
+    <div id="category-filter" class="filter-bar"></div>
+    <div id="status-filter" class="filter-bar" style="margin-top:-4px"></div>
+    <div id="workshops-list"></div>
+    <div id="workshops-calendar" style="display:none"></div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div id="clients" class="page">
+    <div class="page-header">
+      <div>
+        <h2>Clients</h2>
+        <div class="subtitle">Everyone who's crafted with you</div>
+      </div>
+      <button class="btn" onclick="openClientModal()">+ New Client</button>
+    </div>
+    <div id="clients-list"></div>
+  </div>
+
+  <!-- BUDGET -->
+  <div id="budget" class="page">
+    <div class="page-header">
+      <div>
+        <h2>Budget</h2>
+        <div class="subtitle">Expenses and income across all workshops</div>
+      </div>
+      <button class="btn" onclick="openTxnModal()">+ New Entry</button>
+    </div>
+    <div id="budget-totals"></div>
+    <div id="budget-filters" class="filter-bar"></div>
+    <div id="budget-list"></div>
+  </div>
+
+  <!-- TEMPLATES -->
+  <div id="templates" class="page">
+    <div class="page-header">
+      <div>
+        <h2>Templates</h2>
+        <div class="subtitle">Reusable material lists and prep checklists</div>
+      </div>
+      <button class="btn" onclick="openTemplateModal()">+ New Template</button>
+    </div>
+    <div id="templates-list"></div>
+  </div>
+
+  <!-- EMAIL TEMPLATES -->
+  <div id="emails" class="page">
+    <div class="page-header">
+      <div>
+        <h2>Email Templates</h2>
+        <div class="subtitle">Reusable messages for clients — placeholders: <code>{{clientName}}</code>, <code>{{workshopTitle}}</code>, <code>{{date}}</code>, <code>{{time}}</code>, <code>{{location}}</code>, <code>{{price}}</code>, <code>{{yourName}}</code></div>
+      </div>
+      <button class="btn" onclick="openEmailModal()">+ New Email</button>
+    </div>
+    <div id="emails-list"></div>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+// ========== CURRENCIES ==========
+const CURRENCIES = [
+  { code: 'EUR', symbol: '€', label: 'Euro' },
+  { code: 'USD', symbol: '$', label: 'US Dollar' },
+  { code: 'GBP', symbol: '£', label: 'British Pound' },
+  { code: 'TWD', symbol: 'NT$', label: 'Taiwan Dollar' },
+];
+function curSymbol(code) { const c = CURRENCIES.find(x => x.code === code); return c ? c.symbol : ''; }
+function formatMoney(amount, code) {
+  const n = Number(amount) || 0;
+  const sym = curSymbol(code) || '';
+  const abs = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${n < 0 ? '-' : ''}${sym}${abs}`;
+}
+function sumItems(items) { return (items || []).reduce((s, i) => s + (Number(i.amount) || 0), 0); }
+
+// Convert a workshop material (with unitPrice) into a synthetic budget entry
+function materialToEntry(w, m) {
+  if (m.unitPrice == null || m.unitPrice === '') return null;
+  const qty = Number(m.quantity) || 0;
+  const subtotal = qty * (Number(m.unitPrice) || 0);
+  const unitLabel = m.unit ? ` ${m.unit}` : '';
+  return {
+    id: 'mat-' + m.id,
+    type: 'expense',
+    workshopId: w.id,
+    label: `${m.name} (${qty}${unitLabel})`,
+    amount: subtotal,
+    currency: m.currency || 'EUR',
+    date: w.date || '',
+    budgetCategory: 'Materials',
+    source: 'material',
+    materialId: m.id,
+  };
+}
+function getAllBudgetEntries() {
+  const entries = [...(state.transactions || [])];
+  state.workshops.forEach(w => {
+    (w.materials || []).forEach(m => {
+      const e = materialToEntry(w, m);
+      if (e) entries.push(e);
+    });
+  });
+  return entries;
+}
+
+// ========== CATEGORIES ==========
+const CATEGORIES = [
+  { id: 'knitting', label: 'Knitting', icon: '🧶' },
+  { id: 'crochet', label: 'Crochet', icon: '🪡' },
+  { id: 'macrame', label: 'Macramé', icon: '🪢' },
+  { id: 'candle', label: 'Candle Making', icon: '🕯️' },
+  { id: 'stone', label: 'Scented Stone / Plate', icon: '🪨' },
+];
+function catById(id) { return CATEGORIES.find(c => c.id === id); }
+function catChip(id) {
+  const c = catById(id);
+  if (!c) return '';
+  return `<span class="cat cat-${c.id}">${c.label}</span>`;
+}
+
+// ========== DATA LAYER ==========
+const STORAGE_KEY = 'cordnyarn-data-v1';
+const LEGACY_KEY = 'workshop-manager-data-v1';
+
+function loadData() {
+  let raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) raw = localStorage.getItem(LEGACY_KEY); // migrate
+  if (!raw) return { workshops: [], clients: [], templates: [], transactions: [], budgetCategories: [], emailTemplates: seedEmailTemplates() };
+  try {
+    const d = JSON.parse(raw);
+    const data = { workshops: d.workshops || [], clients: d.clients || [], templates: d.templates || [], transactions: d.transactions || [], budgetCategories: d.budgetCategories || [], emailTemplates: d.emailTemplates || [] };
+    if (!data.emailTemplates.length) data.emailTemplates = seedEmailTemplates();
+    // Ensure workshops have a status field
+    data.workshops.forEach(w => { if (!w.status) w.status = 'active'; });
+    // Migrate old simple materials to itemized (name/qty/unit/unitPrice/currency/got)
+    data.workshops.forEach(w => {
+      (w.materials || []).forEach(m => {
+        if (m.text !== undefined && m.name === undefined) { m.name = m.text; delete m.text; }
+        if (m.done !== undefined && m.got === undefined) { m.got = m.done; delete m.done; }
+        if (m.quantity === undefined) m.quantity = 1;
+        if (m.unit === undefined) m.unit = '';
+        if (m.unitPrice === undefined) m.unitPrice = null;
+        if (m.currency === undefined) m.currency = 'EUR';
+      });
+    });
+    // Migrate old per-workshop expenses/income into transactions
+    data.workshops.forEach(w => {
+      if (w.expenses && w.expenses.length) {
+        w.expenses.forEach(e => data.transactions.push({ id: uid(), type: 'expense', workshopId: w.id, label: e.label, amount: e.amount, currency: w.currency || 'EUR', date: w.date || '' }));
+        delete w.expenses;
+      }
+      if (w.income && w.income.length) {
+        w.income.forEach(i => data.transactions.push({ id: uid(), type: 'income', workshopId: w.id, label: i.label, amount: i.amount, currency: w.currency || 'EUR', date: w.date || '' }));
+        delete w.income;
+      }
+    });
+    return data;
+  } catch (e) {
+    return { workshops: [], clients: [], templates: [], transactions: [], budgetCategories: [], emailTemplates: [] };
+  }
+}
+
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadData();
+let categoryFilter = 'all';
+let statusFilter = 'all';
+let workshopView = 'list'; // 'list' | 'calendar'
+let calendarMode = 'month'; // 'month' | 'week'
+let calendarAnchor = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+// ========== DATE HELPERS ==========
+function today() { const d = new Date(); d.setHours(0,0,0,0); return d; }
+function parseDate(s) { if (!s) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; }
+function daysUntil(s) { const d = parseDate(s); if (!d) return null; return Math.round((d - today()) / 86400000); }
+function formatTime(hhmm) {
+  if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return '';
+  const [h, m] = hhmm.split(':').map(Number);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2,'0')} ${period}`;
+}
+function formatTimeRange(w) {
+  const s = formatTime(w.startTime);
+  const e = formatTime(w.endTime);
+  if (s && e) return `${s} – ${e}`;
+  if (s) return s;
+  if (e) return e;
+  // legacy
+  return w.time || '';
+}
+function mapLink(location) {
+  if (!location) return '';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+}
+
+function formatDate(s) {
+  const d = parseDate(s);
+  if (!d) return '';
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+function dateBadge(s) {
+  const n = daysUntil(s);
+  if (n === null) return '';
+  if (n < 0) return `<span class="badge past">${-n}d ago</span>`;
+  if (n === 0) return `<span class="badge today">Today</span>`;
+  if (n <= 7) return `<span class="badge soon">In ${n}d</span>`;
+  return `<span class="badge upcoming">In ${n}d</span>`;
+}
+
+// ========== TAB NAV ==========
+function switchTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === name));
+  renderAll();
+}
+
+// ========== MODAL ==========
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.add('show');
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('show'); }
+
+// ========== WORKSHOPS ==========
+function openWorkshopModal(id) {
+  const w = id ? state.workshops.find(x => x.id === id) : { id: uid(), title: '', category: '', date: '', startTime: '', endTime: '', location: '', capacity: '', notes: '', attendees: [], materials: [], tasks: [] };
+  if (id) { w.startTime = w.startTime || ''; w.endTime = w.endTime || ''; }
+  const isNew = !id;
+  const catOpts = CATEGORIES.map(c => `<option value="${c.id}" ${w.category===c.id?'selected':''}>${c.label}</option>`).join('');
+  const templateOpts = state.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}${t.category ? ' — '+catById(t.category).label : ''}</option>`).join('');
+  openModal(`
+    <h3>${isNew ? 'New Workshop' : 'Edit Workshop'}</h3>
+    <div class="form-row">
+      <label>Title</label>
+      <input type="text" id="w-title" value="${escapeHtml(w.title)}" placeholder="e.g. Intro to Macramé Plant Hangers">
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Category</label>
+        <select id="w-category"><option value="">— choose —</option>${catOpts}</select>
+      </div>
+      <div><label>Date</label><input type="date" id="w-date" value="${w.date}"></div>
+      <div><label>Start</label><input type="time" id="w-start" value="${w.startTime}"></div>
+      <div><label>End</label><input type="time" id="w-end" value="${w.endTime}"></div>
+      <div><label>Capacity</label><input type="number" id="w-capacity" value="${w.capacity}" min="0"></div>
+    </div>
+    <div class="form-row">
+      <label>Location</label>
+      <input type="text" id="w-location" value="${escapeHtml(w.location)}" placeholder="Studio or venue">
+    </div>
+    <div class="form-row">
+      <label>Notes</label>
+      <textarea id="w-notes" placeholder="Agenda, prep notes, special requests...">${escapeHtml(w.notes)}</textarea>
+    </div>
+    ${isNew && state.templates.length ? `
+    <div class="form-row">
+      <label>Apply Template (optional)</label>
+      <select id="w-template"><option value="">— none —</option>${templateOpts}</select>
+    </div>` : ''}
+    <div class="modal-footer">
+      ${!isNew ? `<button class="btn danger" onclick="deleteWorkshop('${w.id}')">Delete</button>` : ''}
+      ${!isNew && w.status !== 'cancelled' ? `<button class="btn secondary" style="color:#c0392b;border-color:#c0392b" onclick="cancelWorkshop('${w.id}')">Mark Cancelled</button>` : ''}
+      ${!isNew && w.status === 'cancelled' ? `<button class="btn secondary" style="color:var(--sage);border-color:var(--sage)" onclick="reactivateWorkshop('${w.id}')">Reactivate</button>` : ''}
+      <button class="btn secondary" onclick="closeModal()">Close</button>
+      <button class="btn" onclick="saveWorkshop('${w.id}', ${isNew})">${isNew ? 'Next →' : 'Save'}</button>
+    </div>
+  `);
+}
+
+function saveWorkshop(id, isNew) {
+  const data = {
+    title: document.getElementById('w-title').value.trim(),
+    category: document.getElementById('w-category').value,
+    date: document.getElementById('w-date').value,
+    startTime: document.getElementById('w-start').value,
+    endTime: document.getElementById('w-end').value,
+    location: document.getElementById('w-location').value.trim(),
+    capacity: document.getElementById('w-capacity').value,
+    notes: document.getElementById('w-notes').value.trim(),
+  };
+  if (!data.title) { alert('Title is required'); return; }
+  if (isNew) {
+    const templateSelect = document.getElementById('w-template');
+    const templateId = templateSelect ? templateSelect.value : '';
+    const template = templateId ? state.templates.find(t => t.id === templateId) : null;
+    const w = {
+      id, ...data,
+      status: 'active',
+      attendees: [],
+      materials: template ? template.materials.map(m => ({ id: uid(), name: m, quantity: 1, unit: '', unitPrice: null, currency: 'EUR', got: false })) : [],
+      tasks: template ? template.tasks.map(t => ({ id: uid(), text: t.text || t, done: false, dueOffset: t.dueOffset ?? null })) : [],
+    };
+    if (template && template.category && !data.category) w.category = template.category;
+    state.workshops.push(w);
+  } else {
+    Object.assign(state.workshops.find(x => x.id === id), data);
+  }
+  saveData(); closeModal(); renderAll();
+  if (isNew) openWorkshopDetail(id);
+}
+
+function deleteWorkshop(id) {
+  if (!confirm('Delete this workshop permanently? This cannot be undone.')) return;
+  state.workshops = state.workshops.filter(w => w.id !== id);
+  saveData(); closeModal(); renderAll();
+}
+
+function cancelWorkshop(id) {
+  const w = state.workshops.find(x => x.id === id);
+  if (!w) return;
+  if (!confirm('Mark "' + w.title + '" as cancelled?')) return;
+  w.status = 'cancelled';
+  saveData(); closeModal(); renderAll();
+}
+
+function reactivateWorkshop(id) {
+  const w = state.workshops.find(x => x.id === id);
+  if (!w) return;
+  w.status = 'active';
+  saveData(); closeModal(); renderAll();
+}
+
+function openWorkshopDetail(id) {
+  const w = state.workshops.find(x => x.id === id);
+  if (!w) return;
+  const attendeeCount = w.attendees.length;
+  const capText = w.capacity ? `${attendeeCount} / ${w.capacity}` : `${attendeeCount}`;
+  const matDone = w.materials.filter(m => m.got).length;
+  const taskDone = w.tasks.filter(t => t.done).length;
+  const matPct = w.materials.length ? (matDone / w.materials.length * 100) : 0;
+  const taskPct = w.tasks.length ? (taskDone / w.tasks.length * 100) : 0;
+  const clientOpts = state.clients
+    .filter(c => !w.attendees.some(a => a.clientId === c.id))
+    .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  openModal(`
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px">
+      ${w.category ? catChip(w.category) : ''}
+      ${dateBadge(w.date)}
+      ${w.status === 'cancelled' ? '<span class="status-chip status-cancelled">Cancelled</span>' : ''}
+    </div>
+    <h3 style="margin-top:8px;margin-bottom:14px${w.status === 'cancelled' ? ';text-decoration:line-through;color:var(--muted)' : ''}">${escapeHtml(w.title)}</h3>
+    ${w.status === 'cancelled' ? `<div style="background:#f8d7da;color:#842029;padding:10px 14px;border-radius:var(--radius);margin-bottom:14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span>This workshop has been cancelled.</span>
+      <button class="btn" style="font-size:12px;padding:5px 14px;background:var(--sage);border-color:var(--sage)" onclick="reactivateWorkshop('${w.id}')">Reactivate</button>
+    </div>` : ''}
+
+    <div class="info-card">
+      <div class="info-item">
+        <div class="info-label">Date</div>
+        <div class="info-value">${w.date ? formatDate(w.date) : '—'}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Time</div>
+        <div class="info-value">${formatTimeRange(w) ? escapeHtml(formatTimeRange(w)) : '—'}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Location</div>
+        <div class="info-value">${w.location ? `${escapeHtml(w.location)} <a href="${mapLink(w.location)}" target="_blank" rel="noopener" class="info-link" title="Open in Google Maps">map ↗</a>` : '—'}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Capacity</div>
+        <div class="info-value">${w.capacity ? `${w.attendees.length} / ${w.capacity}` : (w.attendees.length + ' attending')}</div>
+      </div>
+      <button class="btn ghost info-edit" onclick="openWorkshopModal('${w.id}')" title="Edit details">✎</button>
+    </div>
+
+    <div class="detail-section">
+      <h4>Attendees (${capText})</h4>
+      ${w.attendees.length ? w.attendees.map(a => {
+        const client = state.clients.find(c => c.id === a.clientId);
+        const name = client ? client.name : (a.name || 'Unknown');
+        const email = client ? client.email : '';
+        const phone = client ? client.phone : '';
+        const clientBtn = client ? `<button class="btn ghost" onclick="openClientModal('${client.id}')" title="View client">👤</button>` : `<button class="btn ghost" onclick="convertAttendeeToClient('${w.id}','${a.id}')" title="Save as client">+ client</button>`;
+        return `<div class="attendee-row">
+          <div style="flex:1">
+            <div>${escapeHtml(name)} ${client ? '' : '<span class="chip-soft" style="margin-left:6px">unsaved</span>'}</div>
+            ${email || phone ? `<div class="small">${escapeHtml(email)}${email && phone ? ' · ' : ''}${escapeHtml(phone)}</div>` : ''}
+          </div>
+          ${clientBtn}
+          <button class="btn ghost" onclick="removeAttendee('${w.id}','${a.id}')" title="Remove">✕</button>
+        </div>`;
+      }).join('') : '<div class="small">No attendees yet</div>'}
+      <div class="inline-form">
+        ${state.clients.length ? `<select id="add-attendee-select" style="flex:2"><option value="">— pick from clients —</option>${clientOpts}</select>
+        <button class="btn secondary" onclick="addAttendeeFromClient('${w.id}')">Add</button>` : ''}
+        <button class="btn secondary" onclick="addNewClientAsAttendee('${w.id}')">+ New client</button>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Materials (${matDone}/${w.materials.length})</h4>
+      ${w.materials.length ? `<div class="progress"><div class="progress-bar" style="width:${matPct}%"></div></div>` : ''}
+      ${w.materials.length ? `<table class="materials-table">
+        <thead><tr><th style="width:28px"></th><th>Item</th><th style="width:60px">Qty</th><th style="width:70px">Unit</th><th style="width:90px">Unit price</th><th style="width:90px;text-align:right">Subtotal</th><th style="width:30px"></th></tr></thead>
+        <tbody>
+          ${w.materials.map(m => {
+            const subtotal = (Number(m.quantity)||0) * (Number(m.unitPrice)||0);
+            return `<tr class="${m.got ? 'mat-got' : ''}">
+              <td><input type="checkbox" ${m.got ? 'checked' : ''} onchange="toggleMaterial('${w.id}','${m.id}')" title="Got it"></td>
+              <td><span class="mat-name">${escapeHtml(m.name)}</span></td>
+              <td class="small">${m.quantity || ''}</td>
+              <td class="small">${escapeHtml(m.unit || '')}</td>
+              <td class="small">${m.unitPrice != null && m.unitPrice !== '' ? formatMoney(m.unitPrice, m.currency) : '—'}</td>
+              <td style="text-align:right;font-variant-numeric:tabular-nums" class="small">${m.unitPrice != null && m.unitPrice !== '' ? formatMoney(subtotal, m.currency) : '—'}</td>
+              <td><button class="btn ghost" onclick="editMaterial('${w.id}','${m.id}')" title="Edit">✎</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+        ${(() => {
+          const totals = {};
+          w.materials.forEach(m => {
+            if (m.unitPrice == null || m.unitPrice === '') return;
+            const sub = (Number(m.quantity)||0) * (Number(m.unitPrice)||0);
+            totals[m.currency] = (totals[m.currency] || 0) + sub;
+          });
+          const keys = Object.keys(totals);
+          if (!keys.length) return '';
+          return `<tfoot><tr><td colspan="5" style="text-align:right;font-weight:600" class="small">Total</td><td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600" class="expense">${keys.map(c => formatMoney(totals[c], c)).join(' + ')}</td><td></td></tr></tfoot>`;
+        })()}
+      </table>` : ''}
+      <button class="btn secondary" onclick="openMaterialModal('${w.id}')" style="margin-top:10px">+ Add material</button>
+    </div>
+
+    <div class="detail-section">
+      <h4>Prep Timeline (${taskDone}/${w.tasks.length})</h4>
+      ${w.tasks.length ? `<div class="progress"><div class="progress-bar" style="width:${taskPct}%"></div></div>` : ''}
+      ${(() => {
+        const sorted = [...w.tasks].sort((a,b) => {
+          const oa = a.dueOffset == null ? -1 : a.dueOffset;
+          const ob = b.dueOffset == null ? -1 : b.dueOffset;
+          return ob - oa; // earliest prep first (largest offset first)
+        });
+        return sorted.map(t => {
+          let dueText = '';
+          if (t.dueOffset !== null && t.dueOffset !== undefined && w.date) {
+            const d = parseDate(w.date);
+            if (d) {
+              d.setDate(d.getDate() - t.dueOffset);
+              const daysLeft = Math.round((d - today()) / 86400000);
+              const cls = daysLeft < 0 && !t.done ? 'today' : (daysLeft <= 3 ? 'soon' : 'upcoming');
+              dueText = `<span class="badge ${cls}">${t.dueOffset}d before</span>`;
+            } else {
+              dueText = `<span class="badge upcoming">${t.dueOffset}d before</span>`;
+            }
+          } else if (t.dueOffset !== null && t.dueOffset !== undefined) {
+            dueText = `<span class="badge upcoming">${t.dueOffset}d before</span>`;
+          }
+          return `<div class="timeline-item ${t.done ? 'done' : ''}" id="task-${t.id}">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${w.id}','${t.id}')">
+            <div class="item-text">${escapeHtml(t.text)} ${dueText}</div>
+            <button class="btn ghost" onclick="startEditTask('${w.id}','${t.id}')" title="Edit">✎</button>
+            <button class="btn ghost" onclick="removeTask('${w.id}','${t.id}')" title="Remove">✕</button>
+          </div>`;
+        }).join('');
+      })()}
+      <div class="inline-form">
+        <input type="text" id="add-task-text" placeholder="Add prep step..." style="flex:2" onkeydown="if(event.key==='Enter')addTask('${w.id}')">
+        <input type="number" id="add-task-offset" placeholder="days before" title="Days before workshop" style="flex:1" min="0">
+        <button class="btn secondary" onclick="addTask('${w.id}')">Add</button>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Budget Summary <button class="btn ghost" onclick="closeModal();switchTab('budget');setWorkshopFilter('${w.id}')">View entries →</button></h4>
+      ${(() => {
+        const txns = [
+          ...state.transactions.filter(t => t.workshopId === w.id),
+          ...w.materials.map(m => materialToEntry(w, m)).filter(Boolean)
+        ];
+        if (!txns.length) return `<div class="small">No entries yet. Material costs and <a href="#" onclick="event.preventDefault();openTxnModal(null,'${w.id}')" style="color:var(--accent)">budget entries</a> will appear here.</div>`;
+        // Group by currency
+        const byCurr = {};
+        txns.forEach(t => {
+          if (!byCurr[t.currency]) byCurr[t.currency] = { exp: 0, inc: 0 };
+          byCurr[t.currency][t.type === 'expense' ? 'exp' : 'inc'] += Number(t.amount) || 0;
+        });
+        return Object.keys(byCurr).map(cur => {
+          const { exp, inc } = byCurr[cur];
+          const net = inc - exp;
+          const cls = net >= 0 ? 'income' : 'expense';
+          return `<div class="budget-summary" style="margin-bottom:8px">
+            <div><span class="small">Expenses</span><div class="expense">${formatMoney(exp, cur)}</div></div>
+            <div><span class="small">Income</span><div class="income">${formatMoney(inc, cur)}</div></div>
+            <div><span class="small">Net (${cur})</span><div class="${cls}" style="font-weight:600">${net>=0?'+':''}${formatMoney(net, cur)}</div></div>
+          </div>`;
+        }).join('');
+      })()}
+      <button class="btn secondary" onclick="openTxnModal(null,'${w.id}')" style="margin-top:8px">+ Add entry for this workshop</button>
+    </div>
+
+    ${w.notes ? `<div class="detail-section">
+      <h4>Notes</h4>
+      <div class="card" style="background:var(--panel-warm);margin:0"><div class="small" style="white-space:pre-wrap;color:var(--ink-soft)">${escapeHtml(w.notes)}</div></div>
+    </div>` : ''}
+
+    <div class="modal-footer">
+      <button class="btn secondary" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+// ========== TRANSACTIONS (BUDGET) ==========
+let budgetTypeFilter = 'all';
+let budgetWorkshopFilter = 'all';
+let budgetCurrencyFilter = 'all';
+let budgetCategoryFilter = 'all';
+
+function setBudgetFilter(key, val) {
+  if (key === 'type') budgetTypeFilter = val;
+  if (key === 'workshop') budgetWorkshopFilter = val;
+  if (key === 'currency') budgetCurrencyFilter = val;
+  if (key === 'bcategory') budgetCategoryFilter = val;
+  renderBudget();
+}
+function setWorkshopFilter(wid) {
+  budgetWorkshopFilter = wid;
+  renderBudget();
+}
+
+function openTxnModal(id, presetWorkshopId) {
+  const isNew = !id;
+  const t = id
+    ? state.transactions.find(x => x.id === id)
+    : { id: uid(), type: 'expense', workshopId: presetWorkshopId || '', label: '', amount: '', currency: 'EUR', date: new Date().toISOString().slice(0,10), budgetCategory: '' };
+  if (id) t.budgetCategory = t.budgetCategory || '';
+  const workshopOpts = state.workshops
+    .slice().sort((a,b) => (a.date||'').localeCompare(b.date||''))
+    .map(w => `<option value="${w.id}" ${t.workshopId===w.id?'selected':''}>${escapeHtml(w.title)}${w.date ? ' ('+w.date+')' : ''}</option>`).join('');
+  const curOpts = CURRENCIES.map(c => `<option value="${c.code}" ${t.currency===c.code?'selected':''}>${c.symbol} ${c.code}</option>`).join('');
+  const bcatOpts = state.budgetCategories.map(bc => `<option value="${bc}" ${t.budgetCategory===bc?'selected':''}>${escapeHtml(bc)}</option>`).join('');
+  openModal(`
+    <h3>${isNew ? 'New Budget Entry' : 'Edit Entry'}</h3>
+    <div class="form-grid">
+      <div>
+        <label>Type</label>
+        <select id="tx-type">
+          <option value="expense" ${t.type==='expense'?'selected':''}>Expense</option>
+          <option value="income" ${t.type==='income'?'selected':''}>Income</option>
+        </select>
+      </div>
+      <div>
+        <label>Currency</label>
+        <select id="tx-currency">${curOpts}</select>
+      </div>
+      <div>
+        <label>Date</label>
+        <input type="date" id="tx-date" value="${t.date || ''}">
+      </div>
+      <div style="grid-column: 1 / -1">
+        <label>Workshop (optional)</label>
+        <select id="tx-workshop"><option value="">— not linked —</option>${workshopOpts}</select>
+      </div>
+      <div style="grid-column: 1 / -1">
+        <label>Category <button type="button" class="btn ghost" style="font-size:11px;padding:2px 6px" onclick="promptNewBudgetCategory()">+ new</button></label>
+        <select id="tx-bcategory"><option value="">— none —</option>${bcatOpts}</select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div style="grid-column: span 2"><label>Description</label><input type="text" id="tx-label" value="${escapeHtml(t.label)}" placeholder="e.g. Wax blocks, Ticket sales"></div>
+      <div><label>Amount</label><input type="number" id="tx-amount" value="${t.amount}" step="0.01" min="0" placeholder="0.00"></div>
+    </div>
+    <div class="modal-footer">
+      ${!isNew ? `<button class="btn danger" onclick="deleteTxn('${t.id}')">Delete</button>` : ''}
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveTxn('${t.id}', ${isNew})">Save</button>
+    </div>
+  `);
+}
+
+function manageBudgetCategories() {
+  const cats = state.budgetCategories;
+  openModal(`
+    <h3>Budget Categories</h3>
+    <p class="small">Create your own categories to group expenses and income (e.g. Materials, Venue, Marketing, Tickets).</p>
+    <div id="bcat-list" style="margin:12px 0">
+      ${cats.length ? cats.map(bc => {
+        const count = state.transactions.filter(t => t.budgetCategory === bc).length;
+        return `<div class="attendee-row">
+          <div style="flex:1"><span class="chip-soft">${escapeHtml(bc)}</span> <span class="small" style="margin-left:8px">${count} ${count===1?'entry':'entries'}</span></div>
+          <button class="btn ghost" onclick="renameBudgetCategory('${escapeHtml(bc).replace(/'/g, "\\'")}')">Rename</button>
+          <button class="btn ghost" onclick="deleteBudgetCategory('${escapeHtml(bc).replace(/'/g, "\\'")}')">✕</button>
+        </div>`;
+      }).join('') : '<div class="small">No categories yet.</div>'}
+    </div>
+    <div class="inline-form">
+      <input type="text" id="new-bcat-input" placeholder="New category name..." onkeydown="if(event.key==='Enter')addBudgetCategory()">
+      <button class="btn secondary" onclick="addBudgetCategory()">Add</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn secondary" onclick="closeModal()">Done</button>
+    </div>
+  `);
+}
+function addBudgetCategory() {
+  const input = document.getElementById('new-bcat-input');
+  const name = input.value.trim();
+  if (!name) return;
+  if (!state.budgetCategories.includes(name)) {
+    state.budgetCategories.push(name);
+    state.budgetCategories.sort((a,b) => a.localeCompare(b));
+    saveData();
+  }
+  manageBudgetCategories();
+}
+function renameBudgetCategory(oldName) {
+  const newName = prompt('Rename category:', oldName);
+  if (!newName) return;
+  const trimmed = newName.trim();
+  if (!trimmed || trimmed === oldName) return;
+  state.budgetCategories = state.budgetCategories.map(c => c === oldName ? trimmed : c);
+  state.budgetCategories = [...new Set(state.budgetCategories)].sort((a,b) => a.localeCompare(b));
+  state.transactions.forEach(t => { if (t.budgetCategory === oldName) t.budgetCategory = trimmed; });
+  saveData(); manageBudgetCategories(); renderBudget();
+}
+function deleteBudgetCategory(name) {
+  const count = state.transactions.filter(t => t.budgetCategory === name).length;
+  const msg = count ? `Delete "${name}"? ${count} entr${count===1?'y':'ies'} will become uncategorized.` : `Delete "${name}"?`;
+  if (!confirm(msg)) return;
+  state.budgetCategories = state.budgetCategories.filter(c => c !== name);
+  state.transactions.forEach(t => { if (t.budgetCategory === name) t.budgetCategory = ''; });
+  saveData(); manageBudgetCategories(); renderBudget();
+}
+
+function promptNewBudgetCategory() {
+  const name = prompt('New category name (e.g. Materials, Venue, Marketing):');
+  if (!name) return;
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  if (!state.budgetCategories.includes(trimmed)) {
+    state.budgetCategories.push(trimmed);
+    state.budgetCategories.sort((a,b) => a.localeCompare(b));
+    saveData();
+  }
+  const sel = document.getElementById('tx-bcategory');
+  if (sel) {
+    // rebuild options
+    const current = trimmed;
+    sel.innerHTML = '<option value="">— none —</option>' + state.budgetCategories.map(bc => `<option value="${bc}" ${bc===current?'selected':''}>${escapeHtml(bc)}</option>`).join('');
+  }
+}
+
+function saveTxn(id, isNew) {
+  const data = {
+    type: document.getElementById('tx-type').value,
+    workshopId: document.getElementById('tx-workshop').value || null,
+    label: document.getElementById('tx-label').value.trim(),
+    amount: parseFloat(document.getElementById('tx-amount').value) || 0,
+    currency: document.getElementById('tx-currency').value,
+    date: document.getElementById('tx-date').value,
+    budgetCategory: document.getElementById('tx-bcategory').value || '',
+  };
+  if (!data.label) { alert('Description is required'); return; }
+  if (isNew) state.transactions.push({ id, ...data });
+  else Object.assign(state.transactions.find(x => x.id === id), data);
+  saveData(); closeModal(); renderAll();
+}
+
+function deleteTxn(id) {
+  if (!confirm('Delete this entry?')) return;
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveData(); closeModal(); renderAll();
+}
+
+function openMaterialModal(wid, mid) {
+  const w = state.workshops.find(x => x.id === wid);
+  const isNew = !mid;
+  const m = isNew
+    ? { id: uid(), name: '', quantity: 1, unit: '', unitPrice: '', currency: 'EUR', got: false }
+    : w.materials.find(x => x.id === mid);
+  const curOpts = CURRENCIES.map(c => `<option value="${c.code}" ${m.currency===c.code?'selected':''}>${c.symbol} ${c.code}</option>`).join('');
+  const unitSuggestions = ['pcs','kg','g','m','cm','skein','ball','bottle','pack','roll','set'];
+  const unitOpts = unitSuggestions.map(u => `<option value="${u}">`).join('');
+  openModal(`
+    <h3>${isNew ? 'Add Material' : 'Edit Material'}</h3>
+    <div class="form-row">
+      <label>Item name</label>
+      <input type="text" id="m-name" value="${escapeHtml(m.name)}" placeholder="e.g. Chunky wool yarn" autofocus>
+    </div>
+    <div class="form-grid">
+      <div><label>Quantity</label><input type="number" id="m-qty" value="${m.quantity}" min="0" step="0.01"></div>
+      <div><label>Unit</label><input type="text" id="m-unit" list="unit-list" value="${escapeHtml(m.unit)}" placeholder="pcs, m, kg..."><datalist id="unit-list">${unitOpts}</datalist></div>
+      <div><label>Unit price</label><input type="number" id="m-price" value="${m.unitPrice ?? ''}" step="0.01" min="0" placeholder="0.00"></div>
+      <div><label>Currency</label><select id="m-currency">${curOpts}</select></div>
+    </div>
+    <div class="modal-footer">
+      ${!isNew ? `<button class="btn danger" onclick="removeMaterial('${wid}','${m.id}')">Delete</button>` : ''}
+      <button class="btn secondary" onclick="closeModal();openWorkshopDetail('${wid}')">Cancel</button>
+      <button class="btn" onclick="saveMaterial('${wid}','${m.id}', ${isNew})">Save</button>
+    </div>
+  `);
+}
+function saveMaterial(wid, mid, isNew) {
+  const w = state.workshops.find(x => x.id === wid);
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { alert('Item name is required'); return; }
+  const priceRaw = document.getElementById('m-price').value;
+  const data = {
+    name,
+    quantity: parseFloat(document.getElementById('m-qty').value) || 0,
+    unit: document.getElementById('m-unit').value.trim(),
+    unitPrice: priceRaw === '' ? null : parseFloat(priceRaw),
+    currency: document.getElementById('m-currency').value,
+  };
+  if (isNew) {
+    w.materials.push({ id: mid, got: false, ...data });
+  } else {
+    Object.assign(w.materials.find(x => x.id === mid), data);
+  }
+  saveData(); closeModal(); openWorkshopDetail(wid);
+}
+function editMaterial(wid, mid) { openMaterialModal(wid, mid); }
+function toggleMaterial(wid, mid) {
+  const w = state.workshops.find(x => x.id === wid);
+  const m = w.materials.find(x => x.id === mid);
+  m.got = !m.got; saveData(); openWorkshopDetail(wid);
+}
+function removeMaterial(wid, mid) {
+  if (!confirm('Remove this material?')) return;
+  const w = state.workshops.find(x => x.id === wid);
+  w.materials = w.materials.filter(m => m.id !== mid);
+  saveData(); closeModal(); openWorkshopDetail(wid);
+}
+function addTask(wid) {
+  const text = document.getElementById('add-task-text').value.trim();
+  const offsetRaw = document.getElementById('add-task-offset').value;
+  if (!text) return;
+  const offset = offsetRaw === '' ? null : parseInt(offsetRaw, 10);
+  const w = state.workshops.find(x => x.id === wid);
+  w.tasks.push({ id: uid(), text, done: false, dueOffset: offset });
+  saveData(); openWorkshopDetail(wid);
+}
+function startEditTask(wid, tid) {
+  const w = state.workshops.find(x => x.id === wid);
+  const t = w.tasks.find(x => x.id === tid);
+  const row = document.getElementById(`task-${tid}`);
+  if (!row) return;
+  row.innerHTML = `
+    <input type="text" id="edit-task-text-${tid}" value="${escapeHtml(t.text)}" style="flex:2" onkeydown="if(event.key==='Enter')saveEditTask('${wid}','${tid}');if(event.key==='Escape')openWorkshopDetail('${wid}')">
+    <input type="number" id="edit-task-offset-${tid}" value="${t.dueOffset ?? ''}" placeholder="days before" style="flex:1;max-width:110px" min="0">
+    <button class="btn secondary" onclick="saveEditTask('${wid}','${tid}')">Save</button>
+    <button class="btn ghost" onclick="openWorkshopDetail('${wid}')">Cancel</button>
+  `;
+  document.getElementById(`edit-task-text-${tid}`).focus();
+}
+function saveEditTask(wid, tid) {
+  const text = document.getElementById(`edit-task-text-${tid}`).value.trim();
+  const offsetRaw = document.getElementById(`edit-task-offset-${tid}`).value;
+  if (!text) return;
+  const w = state.workshops.find(x => x.id === wid);
+  const t = w.tasks.find(x => x.id === tid);
+  t.text = text;
+  t.dueOffset = offsetRaw === '' ? null : parseInt(offsetRaw, 10);
+  saveData(); openWorkshopDetail(wid);
+}
+function toggleTask(wid, tid) {
+  const w = state.workshops.find(x => x.id === wid);
+  const t = w.tasks.find(x => x.id === tid);
+  t.done = !t.done; saveData(); openWorkshopDetail(wid);
+}
+function removeTask(wid, tid) {
+  const w = state.workshops.find(x => x.id === wid);
+  w.tasks = w.tasks.filter(t => t.id !== tid);
+  saveData(); openWorkshopDetail(wid);
+}
+function addAttendeeFromClient(wid) {
+  const sel = document.getElementById('add-attendee-select');
+  if (!sel || !sel.value) return;
+  const w = state.workshops.find(x => x.id === wid);
+  w.attendees.push({ id: uid(), clientId: sel.value });
+  saveData(); openWorkshopDetail(wid);
+}
+function addNewClientAsAttendee(wid) {
+  const name = prompt('Client name:');
+  if (!name) return;
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  const email = (prompt('Email (optional):') || '').trim();
+  const phone = (prompt('Phone (optional):') || '').trim();
+  const client = { id: uid(), name: trimmed, email, phone, notes: '' };
+  state.clients.push(client);
+  const w = state.workshops.find(x => x.id === wid);
+  w.attendees.push({ id: uid(), clientId: client.id });
+  saveData(); openWorkshopDetail(wid);
+}
+function convertAttendeeToClient(wid, aid) {
+  const w = state.workshops.find(x => x.id === wid);
+  const a = w.attendees.find(x => x.id === aid);
+  if (!a || a.clientId) return;
+  const client = { id: uid(), name: a.name || 'Unnamed', email: '', phone: '', notes: '' };
+  state.clients.push(client);
+  a.clientId = client.id;
+  delete a.name;
+  saveData();
+  openClientModal(client.id);
+}
+function removeAttendee(wid, aid) {
+  const w = state.workshops.find(x => x.id === wid);
+  w.attendees = w.attendees.filter(a => a.id !== aid);
+  saveData(); openWorkshopDetail(wid);
+}
+
+// ========== CLIENTS ==========
+function openClientModal(id) {
+  const c = id ? state.clients.find(x => x.id === id) : { id: uid(), name: '', email: '', phone: '', notes: '' };
+  const isNew = !id;
+  openModal(`
+    <h3>${isNew ? 'New Client' : 'Edit Client'}</h3>
+    <div class="form-row"><label>Name</label><input type="text" id="c-name" value="${escapeHtml(c.name)}"></div>
+    <div class="form-grid">
+      <div><label>Email</label><input type="email" id="c-email" value="${escapeHtml(c.email)}"></div>
+      <div><label>Phone</label><input type="tel" id="c-phone" value="${escapeHtml(c.phone)}"></div>
+    </div>
+    <div class="form-row"><label>Notes</label><textarea id="c-notes" placeholder="Preferences, allergies, skill level...">${escapeHtml(c.notes)}</textarea></div>
+    <div class="modal-footer">
+      ${!isNew ? `<button class="btn danger" onclick="deleteClient('${c.id}')">Delete</button>` : ''}
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveClient('${c.id}', ${isNew})">Save</button>
+    </div>
+  `);
+}
+
+function saveClient(id, isNew) {
+  const data = {
+    name: document.getElementById('c-name').value.trim(),
+    email: document.getElementById('c-email').value.trim(),
+    phone: document.getElementById('c-phone').value.trim(),
+    notes: document.getElementById('c-notes').value.trim(),
+  };
+  if (!data.name) { alert('Name is required'); return; }
+  if (isNew) state.clients.push({ id, ...data });
+  else Object.assign(state.clients.find(c => c.id === id), data);
+  saveData(); closeModal(); renderAll();
+}
+
+function deleteClient(id) {
+  if (!confirm('Delete this client? They will be removed from all workshops.')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  state.workshops.forEach(w => { w.attendees = w.attendees.filter(a => a.clientId !== id); });
+  saveData(); closeModal(); renderAll();
+}
+
+// ========== TEMPLATES ==========
+function openTemplateModal(id) {
+  const t = id ? state.templates.find(x => x.id === id) : { id: uid(), name: '', category: '', materials: [], tasks: [] };
+  const isNew = !id;
+  const catOpts = CATEGORIES.map(c => `<option value="${c.id}" ${t.category===c.id?'selected':''}>${c.label}</option>`).join('');
+  openModal(`
+    <h3>${isNew ? 'New Template' : 'Edit Template'}</h3>
+    <div class="form-grid">
+      <div><label>Name</label><input type="text" id="t-name" value="${escapeHtml(t.name)}" placeholder="e.g. Candle Pouring Basics"></div>
+      <div><label>Category</label><select id="t-category"><option value="">— any —</option>${catOpts}</select></div>
+    </div>
+    <div class="form-row">
+      <label>Materials (one per line)</label>
+      <textarea id="t-materials" rows="6">${escapeHtml(t.materials.join('\n'))}</textarea>
+    </div>
+    <div class="form-row">
+      <label>Tasks (one per line, optional "| days before")</label>
+      <textarea id="t-tasks" rows="6" placeholder="Send reminder email | 3&#10;Prep kits | 1">${escapeHtml((t.tasks||[]).map(x => typeof x === 'string' ? x : (x.text + (x.dueOffset != null ? ' | ' + x.dueOffset : ''))).join('\n'))}</textarea>
+    </div>
+    <div class="modal-footer">
+      ${!isNew ? `<button class="btn danger" onclick="deleteTemplate('${t.id}')">Delete</button>` : ''}
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveTemplate('${t.id}', ${isNew})">Save</button>
+    </div>
+  `);
+}
+
+function saveTemplate(id, isNew) {
+  const name = document.getElementById('t-name').value.trim();
+  if (!name) { alert('Name is required'); return; }
+  const category = document.getElementById('t-category').value;
+  const materials = document.getElementById('t-materials').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const tasks = document.getElementById('t-tasks').value.split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+    const parts = line.split('|').map(s => s.trim());
+    const text = parts[0];
+    const offset = parts[1] && !isNaN(parseInt(parts[1])) ? parseInt(parts[1]) : null;
+    return { text, dueOffset: offset };
+  });
+  const data = { name, category, materials, tasks };
+  if (isNew) state.templates.push({ id, ...data });
+  else Object.assign(state.templates.find(x => x.id === id), data);
+  saveData(); closeModal(); renderAll();
+}
+
+function deleteTemplate(id) {
+  if (!confirm('Delete this template?')) return;
+  state.templates = state.templates.filter(t => t.id !== id);
+  saveData(); closeModal(); renderAll();
+}
+
+// ========== RENDER ==========
+function renderAll() {
+  renderDashboard();
+  renderWorkshops();
+  renderClients();
+  renderTemplates();
+  renderEmails();
+  renderBudget();
+}
+
+function renderBudget() {
+  const txns = getAllBudgetEntries();
+
+  // Totals per currency
+  const totals = {};
+  txns.forEach(t => {
+    if (!totals[t.currency]) totals[t.currency] = { exp: 0, inc: 0 };
+    totals[t.currency][t.type === 'expense' ? 'exp' : 'inc'] += Number(t.amount) || 0;
+  });
+  const totalsEl = document.getElementById('budget-totals');
+  if (!Object.keys(totals).length) {
+    totalsEl.innerHTML = '';
+  } else {
+    totalsEl.innerHTML = `<div class="stat-grid" style="margin-bottom:20px">
+      ${Object.keys(totals).sort().map(cur => {
+        const { exp, inc } = totals[cur];
+        const net = inc - exp;
+        const cls = net >= 0 ? 'income' : 'expense';
+        return `<div class="stat-card">
+          <div class="stat-label">${cur}</div>
+          <div class="${cls}" style="font-family:'Fraunces',serif;font-size:24px;font-weight:500;margin-top:4px">${net>=0?'+':''}${formatMoney(net, cur)}</div>
+          <div class="small" style="margin-top:4px"><span class="income">${formatMoney(inc, cur)}</span> · <span class="expense">−${formatMoney(exp, cur)}</span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Filters
+  const usedCurrs = [...new Set(txns.map(t => t.currency))].sort();
+  const workshopMap = Object.fromEntries(state.workshops.map(w => [w.id, w]));
+  const filtersEl = document.getElementById('budget-filters');
+  filtersEl.innerHTML = `
+    <span class="small" style="margin-right:4px">Type:</span>
+    <button class="filter-chip ${budgetTypeFilter==='all'?'active':''}" onclick="setBudgetFilter('type','all')">All</button>
+    <button class="filter-chip ${budgetTypeFilter==='expense'?'active':''}" onclick="setBudgetFilter('type','expense')">Expenses</button>
+    <button class="filter-chip ${budgetTypeFilter==='income'?'active':''}" onclick="setBudgetFilter('type','income')">Income</button>
+    ${usedCurrs.length > 1 ? `<span class="small" style="margin:0 4px 0 12px">Currency:</span>
+      <button class="filter-chip ${budgetCurrencyFilter==='all'?'active':''}" onclick="setBudgetFilter('currency','all')">All</button>
+      ${usedCurrs.map(c => `<button class="filter-chip ${budgetCurrencyFilter===c?'active':''}" onclick="setBudgetFilter('currency','${c}')">${c}</button>`).join('')}` : ''}
+    ${state.workshops.length ? `<span class="small" style="margin:0 4px 0 12px">Workshop:</span>
+      <select class="filter-chip" style="padding:6px 10px" onchange="setBudgetFilter('workshop', this.value)">
+        <option value="all" ${budgetWorkshopFilter==='all'?'selected':''}>All</option>
+        <option value="none" ${budgetWorkshopFilter==='none'?'selected':''}>— Unlinked —</option>
+        ${state.workshops.map(w => `<option value="${w.id}" ${budgetWorkshopFilter===w.id?'selected':''}>${escapeHtml(w.title)}</option>`).join('')}
+      </select>` : ''}
+    ${state.budgetCategories.length ? `<span class="small" style="margin:0 4px 0 12px">Category:</span>
+      <select class="filter-chip" style="padding:6px 10px" onchange="setBudgetFilter('bcategory', this.value)">
+        <option value="all" ${budgetCategoryFilter==='all'?'selected':''}>All</option>
+        <option value="none" ${budgetCategoryFilter==='none'?'selected':''}>— Uncategorized —</option>
+        ${state.budgetCategories.map(bc => `<option value="${bc}" ${budgetCategoryFilter===bc?'selected':''}>${escapeHtml(bc)}</option>`).join('')}
+      </select>
+      <button class="btn ghost" style="font-size:11px" onclick="manageBudgetCategories()">Manage</button>` : `<button class="btn ghost" style="margin-left:12px;font-size:11px" onclick="manageBudgetCategories()">+ Categories</button>`}
+  `;
+
+  // Filtered list
+  let filtered = txns.filter(t => {
+    if (budgetTypeFilter !== 'all' && t.type !== budgetTypeFilter) return false;
+    if (budgetCurrencyFilter !== 'all' && t.currency !== budgetCurrencyFilter) return false;
+    if (budgetWorkshopFilter === 'none' && t.workshopId) return false;
+    if (budgetWorkshopFilter !== 'all' && budgetWorkshopFilter !== 'none' && t.workshopId !== budgetWorkshopFilter) return false;
+    if (budgetCategoryFilter === 'none' && t.budgetCategory) return false;
+    if (budgetCategoryFilter !== 'all' && budgetCategoryFilter !== 'none' && t.budgetCategory !== budgetCategoryFilter) return false;
+    return true;
+  });
+  filtered.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+
+  const listEl = document.getElementById('budget-list');
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="empty"><div class="empty-icon">—</div>No entries. Click "New Entry" to record an expense or income.</div>';
+    return;
+  }
+  listEl.innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Category</th><th>Workshop</th><th style="text-align:right">Amount</th><th></th></tr></thead>
+      <tbody>
+        ${filtered.map(t => {
+          const w = t.workshopId ? workshopMap[t.workshopId] : null;
+          const sign = t.type === 'expense' ? '−' : '+';
+          const cls = t.type === 'expense' ? 'expense' : 'income';
+          const isMaterial = t.source === 'material';
+          const editBtn = isMaterial
+            ? `<button class="btn ghost" onclick="openWorkshopDetail('${t.workshopId}')" title="Edit in workshop">↗</button>`
+            : `<button class="btn ghost" onclick="openTxnModal('${t.id}')">Edit</button>`;
+          return `<tr>
+            <td class="small">${t.date ? formatDate(t.date).split(',')[0] : '—'}</td>
+            <td><span class="badge ${t.type==='expense'?'today':'past'}" style="${t.type==='income'?'background:var(--sage-soft);color:#4a5a3a':''}">${t.type}</span></td>
+            <td>${escapeHtml(t.label)} ${isMaterial ? '<span class="chip-soft" style="margin-left:4px;font-size:10px">material</span>' : ''}</td>
+            <td class="small">${t.budgetCategory ? `<span class="chip-soft">${escapeHtml(t.budgetCategory)}</span>` : '<span style="color:var(--muted-light)">—</span>'}</td>
+            <td class="small">${w ? escapeHtml(w.title) : '<span style="color:var(--muted-light)">—</span>'}</td>
+            <td style="text-align:right;font-variant-numeric:tabular-nums" class="${cls}">${sign}${formatMoney(t.amount, t.currency)}</td>
+            <td>${editBtn}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+function renderDashboard() {
+  // Stats — exclude cancelled workshops
+  const activeWorkshops = state.workshops.filter(w => w.status !== 'cancelled');
+  const upcomingCount = activeWorkshops.filter(w => { const d = daysUntil(w.date); return d !== null && d >= 0; }).length;
+  const totalClients = state.clients.length;
+  const openTasks = activeWorkshops.reduce((sum, w) => sum + w.tasks.filter(t => !t.done).length, 0);
+  const next = activeWorkshops.filter(w => daysUntil(w.date) !== null && daysUntil(w.date) >= 0).sort((a,b) => daysUntil(a.date) - daysUntil(b.date))[0];
+  const nextLabel = next ? (daysUntil(next.date) === 0 ? 'Today' : `${daysUntil(next.date)}d`) : '—';
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Upcoming</div><div class="stat-value">${upcomingCount}</div></div>
+    <div class="stat-card"><div class="stat-label">Next workshop</div><div class="stat-value">${nextLabel}</div></div>
+    <div class="stat-card"><div class="stat-label">Clients</div><div class="stat-value">${totalClients}</div></div>
+    <div class="stat-card"><div class="stat-label">Open tasks</div><div class="stat-value">${openTasks}</div></div>
+  `;
+
+  const alerts = [];
+  const upcoming3 = activeWorkshops.filter(w => { const d = daysUntil(w.date); return d !== null && d >= 0 && d <= 3; });
+  if (upcoming3.length) {
+    alerts.push(`<div class="alert-banner">⏰ ${upcoming3.length} workshop${upcoming3.length>1?'s':''} within 3 days: ${upcoming3.map(w => escapeHtml(w.title)).join(', ')}</div>`);
+  }
+  const overdue = [];
+  activeWorkshops.forEach(w => {
+    if (!w.date) return;
+    w.tasks.forEach(t => {
+      if (t.done || t.dueOffset == null) return;
+      const d = parseDate(w.date); if (!d) return;
+      d.setDate(d.getDate() - t.dueOffset);
+      if (d < today()) overdue.push({ w, t });
+    });
+  });
+  if (overdue.length) alerts.push(`<div class="alert-banner danger">⚠️ ${overdue.length} overdue prep task${overdue.length>1?'s':''}</div>`);
+  document.getElementById('alerts-container').innerHTML = alerts.join('');
+
+  const up = activeWorkshops
+    .filter(w => { const d = daysUntil(w.date); return d !== null && d >= 0; })
+    .sort((a,b) => daysUntil(a.date) - daysUntil(b.date))
+    .slice(0, 5);
+  document.getElementById('upcoming-list').innerHTML = up.length
+    ? up.map(w => `<div class="card workshop-card" onclick="openWorkshopDetail('${w.id}')">
+        <div class="title-row">${w.category ? catChip(w.category) : ''} ${dateBadge(w.date)}</div>
+        <h3>${escapeHtml(w.title)}</h3>
+        <div class="small">${formatDate(w.date)} ${formatTimeRange(w) ? '· ' + escapeHtml(formatTimeRange(w)) : ''}</div>
+      </div>`).join('')
+    : '<div class="empty"><div class="empty-icon">—</div>No upcoming workshops</div>';
+
+  const taskList = [];
+  activeWorkshops.forEach(w => {
+    if (!w.date) return;
+    w.tasks.forEach(t => {
+      if (t.done || t.dueOffset == null) return;
+      const d = parseDate(w.date); if (!d) return;
+      d.setDate(d.getDate() - t.dueOffset);
+      const daysLeft = Math.round((d - today()) / 86400000);
+      if (daysLeft <= 7) taskList.push({ w, t, daysLeft });
+    });
+  });
+  taskList.sort((a,b) => a.daysLeft - b.daysLeft);
+  document.getElementById('tasks-list').innerHTML = taskList.length
+    ? taskList.slice(0, 10).map(({w,t,daysLeft}) => {
+        const cls = daysLeft < 0 ? 'today' : (daysLeft <= 3 ? 'soon' : 'upcoming');
+        const label = daysLeft < 0 ? `${-daysLeft}d overdue` : daysLeft === 0 ? 'Today' : `In ${daysLeft}d`;
+        return `<div class="card workshop-card" onclick="openWorkshopDetail('${w.id}')">
+          <div>${escapeHtml(t.text)} <span class="badge ${cls}">${label}</span></div>
+          <div class="small">for ${escapeHtml(w.title)}</div>
+        </div>`;
+      }).join('')
+    : '<div class="empty"><div class="empty-icon">—</div>All caught up</div>';
+}
+
+function renderWorkshops() {
+  if (workshopView === 'calendar') { renderCalendar(); return; }
+  // Category filter
+  const counts = { all: state.workshops.length };
+  CATEGORIES.forEach(c => { counts[c.id] = state.workshops.filter(w => w.category === c.id).length; });
+  document.getElementById('category-filter').innerHTML = `
+    <button class="filter-chip ${categoryFilter==='all'?'active':''}" onclick="setFilter('all')">All (${counts.all})</button>
+    ${CATEGORIES.map(c => `<button class="filter-chip ${categoryFilter===c.id?'active':''}" onclick="setFilter('${c.id}')">${c.label} (${counts[c.id]})</button>`).join('')}
+  `;
+
+  // Status filter
+  const activeCount = state.workshops.filter(w => w.status !== 'cancelled').length;
+  const cancelledCount = state.workshops.filter(w => w.status === 'cancelled').length;
+  document.getElementById('status-filter').innerHTML = `
+    <span class="small" style="margin-right:4px">Status:</span>
+    <button class="filter-chip ${statusFilter==='all'?'active':''}" onclick="setStatusFilter('all')">All</button>
+    <button class="filter-chip ${statusFilter==='active'?'active':''}" onclick="setStatusFilter('active')">Active (${activeCount})</button>
+    ${cancelledCount ? `<button class="filter-chip ${statusFilter==='cancelled'?'active':''}" onclick="setStatusFilter('cancelled')">Cancelled (${cancelledCount})</button>` : ''}
+  `;
+
+  let list = [...state.workshops];
+  if (categoryFilter !== 'all') list = list.filter(w => w.category === categoryFilter);
+  if (statusFilter === 'active') list = list.filter(w => w.status !== 'cancelled');
+  if (statusFilter === 'cancelled') list = list.filter(w => w.status === 'cancelled');
+  list.sort((a,b) => {
+    // Cancelled workshops go to the bottom
+    if (a.status === 'cancelled' && b.status !== 'cancelled') return 1;
+    if (a.status !== 'cancelled' && b.status === 'cancelled') return -1;
+    const da = daysUntil(a.date), db = daysUntil(b.date);
+    if (da === null) return 1; if (db === null) return -1;
+    if (da >= 0 && db < 0) return -1;
+    if (da < 0 && db >= 0) return 1;
+    return da - db;
+  });
+
+  document.getElementById('workshops-list').innerHTML = list.length
+    ? `<div class="portrait-grid">${list.map(w => {
+        const isCancelled = w.status === 'cancelled';
+        const matDone = w.materials.filter(m => m.got).length;
+        const taskDone = w.tasks.filter(t => t.done).length;
+        const wTxns = [
+          ...state.transactions.filter(t => t.workshopId === w.id),
+          ...w.materials.map(m => materialToEntry(w, m)).filter(Boolean)
+        ];
+        const hasMoney = wTxns.length > 0;
+        const displayCur = (wTxns[0] && wTxns[0].currency) || 'EUR';
+        const sameCur = wTxns.every(t => t.currency === displayCur);
+        const net = sameCur ? wTxns.reduce((s,t) => s + (t.type==='income'?1:-1) * (Number(t.amount)||0), 0) : null;
+        const netCls = net !== null && net >= 0 ? 'income' : 'expense';
+        const notePreview = w.notes ? escapeHtml(w.notes) : 'No notes';
+        const noteClass = w.notes ? '' : ' empty-note';
+        return `<div class="portrait-card${isCancelled ? ' cancelled' : ''}" onclick="openWorkshopDetail('${w.id}')">
+          <div class="portrait-top">
+            <div class="title-row">${w.category ? catChip(w.category) : ''} ${dateBadge(w.date)} ${isCancelled ? '<span class="status-chip status-cancelled">Cancelled</span>' : ''}</div>
+            <h3>${escapeHtml(w.title)}</h3>
+            <div class="portrait-meta">
+              ${w.date ? `<span class="meta-item">📅 ${formatDate(w.date)}</span>` : ''}
+              ${formatTimeRange(w) ? `<span class="meta-item">🕐 ${escapeHtml(formatTimeRange(w))}</span>` : ''}
+              ${w.location ? `<span class="meta-item">📍 ${escapeHtml(w.location)} <a href="${mapLink(w.location)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--accent);text-decoration:none;font-weight:500">map</a></span>` : ''}
+              <span class="meta-item">👥 ${w.attendees.length}${w.capacity ? '/'+w.capacity : ''} · 📦 ${matDone}/${w.materials.length} · ✓ ${taskDone}/${w.tasks.length}</span>
+              ${hasMoney ? `<span class="meta-item ${netCls}" style="font-weight:500">💰 ${net===null?'mixed':(net>=0?'+':'')+formatMoney(net, displayCur)}</span>` : ''}
+            </div>
+          </div>
+          <div class="portrait-note${noteClass}">${notePreview}</div>
+        </div>`;
+      }).join('')}</div>`
+    : '<div class="empty"><div class="empty-icon">—</div>No workshops yet. Click "New Workshop" to get started.</div>';
+}
+
+function setFilter(f) { categoryFilter = f; renderWorkshops(); }
+function setStatusFilter(f) { statusFilter = f; renderWorkshops(); }
+
+function setWorkshopView(v) {
+  workshopView = v;
+  const tog = document.getElementById('workshop-view-toggle');
+  if (tog) [...tog.children].forEach(b => b.classList.toggle('active', b.textContent.trim().toLowerCase() === v));
+  document.getElementById('workshops-list').style.display = v === 'list' ? '' : 'none';
+  document.getElementById('workshops-calendar').style.display = v === 'calendar' ? '' : 'none';
+  if (v === 'calendar') renderCalendar();
+}
+function setCalendarMode(m) { calendarMode = m; renderCalendar(); }
+function calPrev() {
+  const d = new Date(calendarAnchor);
+  if (calendarMode === 'month') d.setMonth(d.getMonth() - 1);
+  else d.setDate(d.getDate() - 7);
+  calendarAnchor = d; renderCalendar();
+}
+function calNext() {
+  const d = new Date(calendarAnchor);
+  if (calendarMode === 'month') d.setMonth(d.getMonth() + 1);
+  else d.setDate(d.getDate() + 7);
+  calendarAnchor = d; renderCalendar();
+}
+function calToday() { const d = new Date(); d.setHours(0,0,0,0); calendarAnchor = d; renderCalendar(); }
+
+function _ymdKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function _startOfWeek(d) {
+  const x = new Date(d); x.setHours(0,0,0,0);
+  x.setDate(x.getDate() - x.getDay()); // Sunday start
+  return x;
+}
+function _getFilteredWorkshopsForCal() {
+  let list = state.workshops.filter(w => w.date);
+  if (categoryFilter !== 'all') list = list.filter(w => w.category === categoryFilter);
+  if (statusFilter === 'active') list = list.filter(w => w.status !== 'cancelled');
+  if (statusFilter === 'cancelled') list = list.filter(w => w.status === 'cancelled');
+  return list;
+}
+
+function renderCalendar() {
+  // Filters (reuse same chips)
+  const counts = { all: state.workshops.length };
+  CATEGORIES.forEach(c => { counts[c.id] = state.workshops.filter(w => w.category === c.id).length; });
+  document.getElementById('category-filter').innerHTML = `
+    <button class="filter-chip ${categoryFilter==='all'?'active':''}" onclick="setFilter('all')">All (${counts.all})</button>
+    ${CATEGORIES.map(c => `<button class="filter-chip ${categoryFilter===c.id?'active':''}" onclick="setFilter('${c.id}')">${c.label} (${counts[c.id]})</button>`).join('')}
+  `;
+  const activeCount = state.workshops.filter(w => w.status !== 'cancelled').length;
+  const cancelledCount = state.workshops.filter(w => w.status === 'cancelled').length;
+  document.getElementById('status-filter').innerHTML = `
+    <span class="small" style="margin-right:4px">Status:</span>
+    <button class="filter-chip ${statusFilter==='all'?'active':''}" onclick="setStatusFilter('all')">All</button>
+    <button class="filter-chip ${statusFilter==='active'?'active':''}" onclick="setStatusFilter('active')">Active (${activeCount})</button>
+    ${cancelledCount ? `<button class="filter-chip ${statusFilter==='cancelled'?'active':''}" onclick="setStatusFilter('cancelled')">Cancelled (${cancelledCount})</button>` : ''}
+  `;
+
+  const container = document.getElementById('workshops-calendar');
+  const headerControls = `
+    <div class="calendar-header">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="calendar-nav">
+          <button class="cal-nav-btn" onclick="calPrev()" title="Previous">‹</button>
+          <button class="cal-today-btn" onclick="calToday()">Today</button>
+          <button class="cal-nav-btn" onclick="calNext()" title="Next">›</button>
+        </div>
+        <div class="calendar-title">${_calTitle()}</div>
+      </div>
+      <div class="view-toggle">
+        <button class="${calendarMode==='month'?'active':''}" onclick="setCalendarMode('month')">Month</button>
+        <button class="${calendarMode==='week'?'active':''}" onclick="setCalendarMode('week')">Week</button>
+      </div>
+    </div>
+  `;
+  const body = calendarMode === 'month' ? _renderMonth() : _renderWeek();
+  container.innerHTML = `<div class="calendar-wrap">${headerControls}${body}</div>`;
+}
+
+function _calTitle() {
+  if (calendarMode === 'month') {
+    return calendarAnchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  } else {
+    const s = _startOfWeek(calendarAnchor);
+    const e = new Date(s); e.setDate(e.getDate() + 6);
+    const sameMonth = s.getMonth() === e.getMonth();
+    const sameYear = s.getFullYear() === e.getFullYear();
+    const sFmt = s.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const eFmt = e.toLocaleDateString(undefined, { month: sameMonth ? undefined : 'short', day: 'numeric', year: 'numeric' });
+    return `${sFmt} – ${eFmt}${sameYear ? '' : ''}`;
+  }
+}
+
+function _renderMonth() {
+  const year = calendarAnchor.getFullYear();
+  const month = calendarAnchor.getMonth();
+  const first = new Date(year, month, 1);
+  const gridStart = _startOfWeek(first);
+  const todayKey = _ymdKey(new Date());
+  const workshops = _getFilteredWorkshopsForCal();
+  const byDate = {};
+  workshops.forEach(w => { (byDate[w.date] = byDate[w.date] || []).push(w); });
+  // Sort within day by start time
+  Object.values(byDate).forEach(arr => arr.sort((a,b) => (a.startTime||'').localeCompare(b.startTime||'')));
+
+  const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let cells = '';
+  for (let w = 0; w < 6; w++) {
+    for (let d = 0; d < 7; d++) {
+      const cur = new Date(gridStart);
+      cur.setDate(cur.getDate() + w*7 + d);
+      const key = _ymdKey(cur);
+      const inMonth = cur.getMonth() === month;
+      const isToday = key === todayKey;
+      const events = byDate[key] || [];
+      const shown = events.slice(0, 3);
+      const extra = events.length - shown.length;
+      cells += `<div class="cal-day${inMonth ? '' : ' other-month'}${isToday ? ' is-today' : ''}">
+        <div><span class="cal-day-num">${cur.getDate()}</span></div>
+        ${shown.map(ev => `<div class="cal-event cat-${ev.category||''}${ev.status==='cancelled'?' cancelled':''}" onclick="openWorkshopDetail('${ev.id}')" title="${escapeHtml(ev.title)}">${ev.startTime ? escapeHtml(formatTime(ev.startTime))+' · ' : ''}${escapeHtml(ev.title)}</div>`).join('')}
+        ${extra > 0 ? `<div class="cal-event-more" onclick="_calShowDay('${key}')">+${extra} more</div>` : ''}
+      </div>`;
+    }
+    // Stop early if we're past the month on the last visible row
+    const rowStart = new Date(gridStart); rowStart.setDate(rowStart.getDate() + (w+1)*7);
+    if (w >= 4 && rowStart.getMonth() !== month) break;
+  }
+  return `<div class="calendar-grid month">
+    ${weekdays.map(wd => `<div class="cal-weekday">${wd}</div>`).join('')}
+    ${cells}
+  </div>`;
+}
+
+function _calShowDay(key) {
+  const list = _getFilteredWorkshopsForCal().filter(w => w.date === key);
+  if (!list.length) return;
+  const d = parseDate(key);
+  const title = d ? d.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' }) : key;
+  openModal(`
+    <h3 style="font-family:'Fraunces',serif;margin:0 0 12px 0">${title}</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${list.map(w => `<div class="card workshop-card${w.status==='cancelled'?' cancelled':''}" onclick="closeModal();openWorkshopDetail('${w.id}')" style="cursor:pointer">
+        <div class="title-row">${w.category ? catChip(w.category) : ''} ${w.status==='cancelled'?'<span class="status-chip status-cancelled">Cancelled</span>':''}</div>
+        <h3 style="margin:4px 0">${escapeHtml(w.title)}</h3>
+        <div class="small">${formatTimeRange(w) || 'All day'}${w.location ? ' · ' + escapeHtml(w.location) : ''}</div>
+      </div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn secondary" onclick="closeModal()">Close</button></div>
+  `);
+}
+
+function _renderWeek() {
+  const startH = 8, endH = 21; // 8am to 9pm
+  const slotHeight = 44; // px per hour
+  const start = _startOfWeek(calendarAnchor);
+  const todayKey = _ymdKey(new Date());
+  const workshops = _getFilteredWorkshopsForCal();
+  const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  // Hour column
+  const hours = [];
+  for (let h = startH; h <= endH; h++) {
+    const label = (() => {
+      const period = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12} ${period}`;
+    })();
+    hours.push(`<div class="week-hour-label">${label}</div>`);
+  }
+  const hourCol = `<div class="week-hour-col">
+    <div class="week-day-header" style="visibility:hidden"><div class="wd-name">.</div><div class="wd-num">.</div></div>
+    <div class="week-allday" style="visibility:hidden;min-height:22px"></div>
+    ${hours.join('')}
+  </div>`;
+
+  // Day columns
+  const dayCols = [];
+  for (let i = 0; i < 7; i++) {
+    const cur = new Date(start); cur.setDate(cur.getDate() + i);
+    const key = _ymdKey(cur);
+    const isToday = key === todayKey;
+    const dayEvents = workshops.filter(w => w.date === key);
+    const timed = [], allDay = [];
+    dayEvents.forEach(w => {
+      if (w.startTime && /^\d{1,2}:\d{2}$/.test(w.startTime)) timed.push(w); else allDay.push(w);
+    });
+
+    const slots = [];
+    for (let h = startH; h <= endH; h++) slots.push(`<div class="week-slot"></div>`);
+
+    const events = timed.map(w => {
+      const [sh, sm] = w.startTime.split(':').map(Number);
+      let [eh, em] = [sh + 1, sm];
+      if (w.endTime && /^\d{1,2}:\d{2}$/.test(w.endTime)) [eh, em] = w.endTime.split(':').map(Number);
+      const startMin = (sh - startH) * 60 + sm;
+      const endMin = (eh - startH) * 60 + em;
+      const top = Math.max(0, (startMin / 60) * slotHeight);
+      const height = Math.max(22, ((endMin - startMin) / 60) * slotHeight - 2);
+      return `<div class="week-event cat-${w.category||''}${w.status==='cancelled'?' cancelled':''}"
+        style="top:${top}px;height:${height}px" onclick="openWorkshopDetail('${w.id}')" title="${escapeHtml(w.title)}">
+        <div class="we-title">${escapeHtml(w.title)}</div>
+        <div class="we-time">${escapeHtml(formatTimeRange(w) || '')}</div>
+      </div>`;
+    }).join('');
+
+    dayCols.push(`<div class="week-day-col">
+      <div class="week-day-header${isToday?' is-today':''}">
+        <div class="wd-name">${weekdays[i]}</div>
+        <div class="wd-num">${cur.getDate()}</div>
+      </div>
+      <div class="week-allday">
+        ${allDay.map(w => `<div class="cal-event cat-${w.category||''}${w.status==='cancelled'?' cancelled':''}" onclick="openWorkshopDetail('${w.id}')">${escapeHtml(w.title)}</div>`).join('')}
+      </div>
+      <div class="week-slots" style="position:relative;height:${(endH - startH + 1) * slotHeight}px">
+        ${slots.join('')}
+        ${events}
+      </div>
+    </div>`);
+  }
+
+  return `<div class="calendar-grid week">${hourCol}${dayCols.join('')}</div>`;
+}
+
+function renderClients() {
+  if (!state.clients.length) {
+    document.getElementById('clients-list').innerHTML = '<div class="empty"><div class="empty-icon">—</div>No clients yet.</div>';
+    return;
+  }
+  const sorted = [...state.clients].sort((a,b) => a.name.localeCompare(b.name));
+  document.getElementById('clients-list').innerHTML = `
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Workshops</th><th></th></tr></thead>
+      <tbody>
+        ${sorted.map(c => {
+          const count = state.workshops.filter(w => w.attendees.some(a => a.clientId === c.id)).length;
+          return `<tr>
+            <td>${escapeHtml(c.name)}</td>
+            <td class="small">${escapeHtml(c.email)}</td>
+            <td class="small">${escapeHtml(c.phone)}</td>
+            <td>${count}</td>
+            <td><button class="btn ghost" onclick="openClientModal('${c.id}')">Edit</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ========== EMAIL TEMPLATES ==========
+function seedEmailTemplates() {
+  return [
+    {
+      id: uid(),
+      name: 'Booking Confirmation',
+      purpose: 'confirmation',
+      subject: 'Your spot is confirmed — {{workshopTitle}} on {{date}}',
+      body: `Hi {{clientName}},\n\nThank you for booking {{workshopTitle}}! Your spot is confirmed. Here are the details:\n\n📅 Date: {{date}}\n⏰ Time: {{time}}\n📍 Location: {{location}}\n💰 Price: {{price}}\n\nAll materials will be provided. Just bring yourself and a willingness to create something beautiful!\n\nIf anything changes on your end, please let me know as soon as possible so I can offer the spot to someone on the waitlist.\n\nCan't wait to craft with you.\n\nWarmly,\n{{yourName}}\nCord n Yarn`
+    },
+    {
+      id: uid(),
+      name: 'Reminder (1 day before)',
+      purpose: 'reminder',
+      subject: 'See you tomorrow at {{workshopTitle}} 🧶',
+      body: `Hi {{clientName}},\n\nJust a friendly reminder that {{workshopTitle}} is tomorrow!\n\n📅 {{date}}\n⏰ {{time}}\n📍 {{location}}\n\nA few tips:\n• Please arrive 5–10 minutes early so we can start on time\n• Wear comfortable clothes you don't mind getting a little crafty\n• All materials are provided — just bring yourself\n\nIf you need directions or have any last-minute questions, just reply to this email.\n\nSee you soon!\n{{yourName}}\nCord n Yarn`
+    },
+    {
+      id: uid(),
+      name: 'Thank You (post-workshop)',
+      purpose: 'thankyou',
+      subject: 'Thank you for crafting with us!',
+      body: `Hi {{clientName}},\n\nThank you so much for joining {{workshopTitle}} — it was wonderful having you in the studio. I hope you loved what you made and feel inspired to keep creating.\n\nIf you enjoyed the session, I'd be so grateful if you could share a photo of your piece on Instagram and tag @cordnyarn, or leave a short review. It really helps a small business like mine.\n\nI'll send out upcoming workshop dates soon — keep an eye on your inbox if you'd like to join another.\n\nWith gratitude,\n{{yourName}}\nCord n Yarn`
+    },
+    {
+      id: uid(),
+      name: 'Payment / Deposit Request',
+      purpose: 'payment',
+      subject: 'Deposit to secure your {{workshopTitle}} spot',
+      body: `Hi {{clientName}},\n\nThank you for your interest in {{workshopTitle}} on {{date}}!\n\nTo secure your spot, please send a deposit of {{price}} via [bank transfer / PayPal / link]. Once I receive it, I'll send you the full confirmation with location details.\n\nSpots are limited and released on a first-paid basis, so the sooner the better.\n\nLet me know if you have any questions.\n\nThanks!\n{{yourName}}\nCord n Yarn`
+    },
+    {
+      id: uid(),
+      name: 'Waitlist Notification',
+      purpose: 'waitlist',
+      subject: 'A spot just opened up for {{workshopTitle}}!',
+      body: `Hi {{clientName}},\n\nGood news — a spot has just opened up for {{workshopTitle}} on {{date}} at {{time}}.\n\nYou were on the waitlist, so it's yours if you'd like it. Just reply to this email within 24 hours to claim it, otherwise I'll offer it to the next person on the list.\n\nHope to see you there!\n{{yourName}}\nCord n Yarn`
+    },
+    {
+      id: uid(),
+      name: 'Cancellation / Reschedule',
+      purpose: 'cancellation',
+      subject: 'Update about {{workshopTitle}} on {{date}}',
+      body: `Hi {{clientName}},\n\nI'm so sorry, but I need to [cancel / reschedule] {{workshopTitle}} originally planned for {{date}}.\n\n[Reason — e.g. not enough sign-ups, illness, venue issue.]\n\nHere are your options:\n• Reschedule to [new date]\n• Credit toward a future workshop\n• Full refund\n\nPlease reply and let me know what works best for you. Again, I'm really sorry for the inconvenience and I appreciate your understanding.\n\nWarmly,\n{{yourName}}\nCord n Yarn`
+    },
+    {
+      id: uid(),
+      name: 'Custom / Private Workshop Enquiry Reply',
+      purpose: 'enquiry',
+      subject: 'Re: Private workshop enquiry',
+      body: `Hi {{clientName}},\n\nThank you so much for reaching out about a private workshop — I'd love to help!\n\nHere's how it usually works:\n• Minimum 4 people, maximum 10\n• Choose from: knitting, crochet, macramé, candle making, or scented stones/plates\n• Sessions run 2–3 hours\n• Pricing starts at {{price}} per person, all materials included\n\nCould you let me know:\n1. Rough date / time you have in mind\n2. How many guests\n3. Which craft you're most interested in\n\nOnce I have those, I'll put together a proposal for you.\n\nLooking forward to it!\n{{yourName}}\nCord n Yarn`
+    },
+  ];
+}
+
+function renderEmails() {
+  const list = state.emailTemplates || [];
+  if (!list.length) {
+    document.getElementById('emails-list').innerHTML = '<div class="empty"><div class="empty-icon">—</div>No email templates yet.</div>';
+    return;
+  }
+  document.getElementById('emails-list').innerHTML = list.map(t => `
+    <div class="card workshop-card" onclick="openEmailModal('${t.id}')">
+      <div class="title-row"><span class="cat" style="background:var(--gold-soft);color:var(--ink-soft)">${escapeHtml(t.purpose || 'general')}</span></div>
+      <h3>${escapeHtml(t.name)}</h3>
+      <div class="workshop-meta">
+        <span class="meta-item">✉️ ${escapeHtml(t.subject || '(no subject)')}</span>
+      </div>
+      <div class="small" style="margin-top:8px;color:var(--muted);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml((t.body || '').slice(0, 180))}${(t.body||'').length > 180 ? '…' : ''}</div>
+    </div>
+  `).join('');
+}
+
+function openEmailModal(id) {
+  const t = id ? state.emailTemplates.find(x => x.id === id) : { id: uid(), name: '', purpose: 'general', subject: '', body: '' };
+  const isNew = !id;
+  const purposes = ['general', 'confirmation', 'reminder', 'thankyou', 'payment', 'waitlist', 'cancellation', 'enquiry'];
+  const purposeOpts = purposes.map(p => `<option value="${p}" ${t.purpose===p?'selected':''}>${p}</option>`).join('');
+  openModal(`
+    <h3>${isNew ? 'New Email Template' : 'Edit Email Template'}</h3>
+    <div class="form-grid">
+      <div><label>Name</label><input type="text" id="e-name" value="${escapeHtml(t.name)}" placeholder="e.g. Booking Confirmation"></div>
+      <div><label>Purpose</label><select id="e-purpose">${purposeOpts}</select></div>
+    </div>
+    <div class="form-row">
+      <label>Subject</label>
+      <input type="text" id="e-subject" value="${escapeHtml(t.subject)}" placeholder="Your spot is confirmed — {{workshopTitle}}">
+    </div>
+    <div class="form-row">
+      <label>Body</label>
+      <textarea id="e-body" rows="14" style="font-family:inherit;line-height:1.55">${escapeHtml(t.body)}</textarea>
+    </div>
+    <div class="small" style="color:var(--muted);margin-top:-6px">
+      Placeholders: <code>{{clientName}}</code> <code>{{workshopTitle}}</code> <code>{{date}}</code> <code>{{time}}</code> <code>{{location}}</code> <code>{{price}}</code> <code>{{yourName}}</code>
+    </div>
+    <div class="modal-footer">
+      ${!isNew ? `<button class="btn danger" onclick="deleteEmailTemplate('${t.id}')">Delete</button>` : ''}
+      <button class="btn secondary" onclick="copyEmailTemplate('${t.id}', ${isNew})">Copy to clipboard</button>
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveEmailTemplate('${t.id}', ${isNew})">Save</button>
+    </div>
+  `);
+}
+
+function saveEmailTemplate(id, isNew) {
+  const name = document.getElementById('e-name').value.trim();
+  if (!name) { alert('Name is required'); return; }
+  const data = {
+    name,
+    purpose: document.getElementById('e-purpose').value,
+    subject: document.getElementById('e-subject').value,
+    body: document.getElementById('e-body').value,
+  };
+  if (isNew) state.emailTemplates.push({ id, ...data });
+  else Object.assign(state.emailTemplates.find(x => x.id === id), data);
+  saveData(); closeModal(); renderAll();
+}
+
+function deleteEmailTemplate(id) {
+  if (!confirm('Delete this email template?')) return;
+  state.emailTemplates = state.emailTemplates.filter(t => t.id !== id);
+  saveData(); closeModal(); renderAll();
+}
+
+function copyEmailTemplate(id, isNew) {
+  const subject = document.getElementById('e-subject').value;
+  const body = document.getElementById('e-body').value;
+  const text = `Subject: ${subject}\n\n${body}`;
+  navigator.clipboard.writeText(text).then(
+    () => { const btns = document.querySelectorAll('.modal-footer .btn.secondary'); if (btns[0]) { const orig = btns[0].textContent; btns[0].textContent = 'Copied ✓'; setTimeout(() => btns[0].textContent = orig, 1500); } },
+    () => alert('Copy failed')
+  );
+}
+
+function renderTemplates() {
+  if (!state.templates.length) {
+    document.getElementById('templates-list').innerHTML = '<div class="empty"><div class="empty-icon">—</div>No templates yet. Templates let you save standard material lists and tasks to reuse.</div>';
+    return;
+  }
+  document.getElementById('templates-list').innerHTML = state.templates.map(t => `
+    <div class="card workshop-card" onclick="openTemplateModal('${t.id}')">
+      <div class="title-row">${t.category ? catChip(t.category) : ''}</div>
+      <h3>${escapeHtml(t.name)}</h3>
+      <div class="workshop-meta">
+        <span class="meta-item">📦 ${t.materials.length} materials</span>
+        <span class="meta-item">✓ ${t.tasks.length} tasks</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== IMPORT / EXPORT ==========
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cordnyarn-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!confirm('This will replace all current data. Continue?')) return;
+      state = { workshops: data.workshops || [], clients: data.clients || [], templates: data.templates || [], transactions: data.transactions || [], budgetCategories: data.budgetCategories || [], emailTemplates: data.emailTemplates || [] };
+      saveData(); renderAll();
+      alert('Import successful');
+    } catch (err) { alert('Import failed: ' + err.message); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ========== UTIL ==========
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+renderAll();
+</script>
+</body>
+</html>
